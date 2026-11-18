@@ -1802,6 +1802,24 @@ abstract class AppLocalizations {
   /// **'Add a kind'**
   String get addKind;
 
+  /// No description provided for @kindFromTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'From the template {template} of {source}'**
+  String kindFromTemplate(String template, String source);
+
+  /// No description provided for @kindFromFile.
+  ///
+  /// In en, this message translates to:
+  /// **'From a template imported as a file'**
+  String get kindFromFile;
+
+  /// No description provided for @kindChangedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'changed here since'**
+  String get kindChangedHere;
+
   /// No description provided for @kindName.
   ///
   /// In en, this message translates to:
@@ -2060,12 +2078,6 @@ abstract class AppLocalizations {
   /// **'Down'**
   String get moveDown;
 
-  /// No description provided for @findSheet.
-  ///
-  /// In en, this message translates to:
-  /// **'Find the sheet and correct its perspective'**
-  String get findSheet;
-
   /// No description provided for @corners.
   ///
   /// In en, this message translates to:
@@ -2083,36 +2095,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Whole photo'**
   String get wholePhoto;
-
-  /// No description provided for @straighten.
-  ///
-  /// In en, this message translates to:
-  /// **'Straighten'**
-  String get straighten;
-
-  /// No description provided for @colour.
-  ///
-  /// In en, this message translates to:
-  /// **'Colour'**
-  String get colour;
-
-  /// No description provided for @colourKeep.
-  ///
-  /// In en, this message translates to:
-  /// **'as it is'**
-  String get colourKeep;
-
-  /// No description provided for @colourGrey.
-  ///
-  /// In en, this message translates to:
-  /// **'grey'**
-  String get colourGrey;
-
-  /// No description provided for @colourBlackWhite.
-  ///
-  /// In en, this message translates to:
-  /// **'black and white'**
-  String get colourBlackWhite;
 
   /// No description provided for @trim.
   ///

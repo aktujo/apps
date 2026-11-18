@@ -958,6 +958,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get addKind => 'Art anlegen';
 
   @override
+  String kindFromTemplate(String template, String source) {
+    return 'Aus der Vorlage $template von $source';
+  }
+
+  @override
+  String get kindFromFile => 'Aus einer als Datei eingelesenen Vorlage';
+
+  @override
+  String get kindChangedHere => 'seitdem hier geändert';
+
+  @override
   String get kindName => 'Name der Art';
 
   @override
@@ -1097,9 +1108,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get moveDown => 'Runter';
 
   @override
-  String get findSheet => 'Blatt finden und Perspektive entzerren';
-
-  @override
   String get corners => 'Ecken';
 
   @override
@@ -1107,21 +1115,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get wholePhoto => 'Ganzes Foto';
-
-  @override
-  String get straighten => 'Gerade rücken';
-
-  @override
-  String get colour => 'Farbe';
-
-  @override
-  String get colourKeep => 'wie sie ist';
-
-  @override
-  String get colourGrey => 'grau';
-
-  @override
-  String get colourBlackWhite => 'schwarzweiß';
 
   @override
   String get trim => 'Ränder beschneiden';

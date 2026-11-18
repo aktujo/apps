@@ -199,7 +199,7 @@ class _ScanPageState extends State<ScanPage> {
           const SizedBox(height: 16),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(l.findSheet),
+            title: Text(l.improveCorners),
             value: _findSheet,
             onChanged: (on) {
               setState(() => _findSheet = on);
@@ -208,20 +208,20 @@ class _ScanPageState extends State<ScanPage> {
           ),
           SwitchListTile(
             contentPadding: EdgeInsets.zero,
-            title: Text(l.straighten),
+            title: Text(l.improveDeskew),
             value: _deskew,
             onChanged: (on) {
               setState(() => _deskew = on);
               _render();
             },
           ),
-          Text(l.colour),
+          Text(l.improveColour),
           const SizedBox(height: 4),
           SegmentedButton<String>(
             segments: [
-              ButtonSegment(value: 'keep', label: Text(l.colourKeep)),
-              ButtonSegment(value: 'grey', label: Text(l.colourGrey)),
-              ButtonSegment(value: 'black_white', label: Text(l.colourBlackWhite)),
+              ButtonSegment(value: 'keep', label: Text(l.improveColourKeep)),
+              ButtonSegment(value: 'grey', label: Text(l.improveColourGrey)),
+              ButtonSegment(value: 'black_white', label: Text(l.improveColourBlackWhite)),
             ],
             selected: {_colour},
             onSelectionChanged: (chosen) {

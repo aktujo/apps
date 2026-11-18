@@ -2233,7 +2233,24 @@ impl SseDecode for crate::api::archive::KindItem {
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_fields = <Vec<crate::api::archive::FieldDefItem>>::sse_decode(deserializer);
         let mut var_words = <Vec<crate::api::archive::WordItem>>::sse_decode(deserializer);
-        return crate::api::archive::KindItem { id: var_id, name: var_name, fields: var_fields, words: var_words };
+        let mut var_origin = <Option<crate::api::archive::KindOrigin>>::sse_decode(deserializer);
+        return crate::api::archive::KindItem {
+            id: var_id,
+            name: var_name,
+            fields: var_fields,
+            words: var_words,
+            origin: var_origin,
+        };
+    }
+}
+
+impl SseDecode for crate::api::archive::KindOrigin {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_source = <Option<String>>::sse_decode(deserializer);
+        let mut var_template = <Option<String>>::sse_decode(deserializer);
+        let mut var_changed = <bool>::sse_decode(deserializer);
+        return crate::api::archive::KindOrigin { source: var_source, template: var_template, changed: var_changed };
     }
 }
 
@@ -2433,6 +2450,17 @@ impl SseDecode for Option<String> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<String>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::archive::KindOrigin> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::archive::KindOrigin>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -2846,6 +2874,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::archive::KindItem {
             self.name.into_into_dart().into_dart(),
             self.fields.into_into_dart().into_dart(),
             self.words.into_into_dart().into_dart(),
+            self.origin.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -2853,6 +2882,23 @@ impl flutter_rust_bridge::IntoDart for crate::api::archive::KindItem {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::archive::KindItem {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::archive::KindItem> for crate::api::archive::KindItem {
     fn into_into_dart(self) -> crate::api::archive::KindItem {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::archive::KindOrigin {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.source.into_into_dart().into_dart(),
+            self.template.into_into_dart().into_dart(),
+            self.changed.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::archive::KindOrigin {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::archive::KindOrigin> for crate::api::archive::KindOrigin {
+    fn into_into_dart(self) -> crate::api::archive::KindOrigin {
         self
     }
 }
@@ -3145,6 +3191,16 @@ impl SseEncode for crate::api::archive::KindItem {
         <String>::sse_encode(self.name, serializer);
         <Vec<crate::api::archive::FieldDefItem>>::sse_encode(self.fields, serializer);
         <Vec<crate::api::archive::WordItem>>::sse_encode(self.words, serializer);
+        <Option<crate::api::archive::KindOrigin>>::sse_encode(self.origin, serializer);
+    }
+}
+
+impl SseEncode for crate::api::archive::KindOrigin {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.source, serializer);
+        <Option<String>>::sse_encode(self.template, serializer);
+        <bool>::sse_encode(self.changed, serializer);
     }
 }
 
@@ -3314,6 +3370,16 @@ impl SseEncode for Option<String> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <String>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::archive::KindOrigin> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::archive::KindOrigin>::sse_encode(value, serializer);
         }
     }
 }

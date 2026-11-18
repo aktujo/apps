@@ -207,6 +207,19 @@ pub struct KindItem {
     pub name: String,
     pub fields: Vec<FieldDefItem>,
     pub words: Vec<WordItem>,
+    /// The template it was taken over from; none for a kind made here.
+    pub origin: Option<KindOrigin>,
+}
+
+/// Where a kind came from: the template it was taken over from – of a catalog, or as a file.
+#[derive(Debug, Clone)]
+pub struct KindOrigin {
+    /// The address of the catalog's source; none for a template imported as a file.
+    pub source: Option<String>,
+    /// The template's ID in its catalog; none like the source.
+    pub template: Option<String>,
+    /// Whether the kind was changed here since it was taken over.
+    pub changed: bool,
 }
 
 /// A source of templates on this device.
@@ -919,6 +932,11 @@ impl Archive {
                     })
                     .collect(),
                 words: kind.words.iter().map(|w| WordItem { word: w.word.clone(), weight: w.weight }).collect(),
+                origin: workspace.kind_template(&space, &kind.id).ok().flatten().map(|t| KindOrigin {
+                    source: t.source.clone(),
+                    template: t.id.clone(),
+                    changed: *t.base != kind,
+                }),
                 id: kind.id,
             })
             .collect();
@@ -1265,13 +1283,32 @@ mod tests {
             ["Brief", "Lease"]
         );
         assert_eq!(archive.catalog(space.clone()).unwrap().templates[0].standing, "taken");
+        // The kinds tell where they came from, and whether they were changed here since.
+        let origin = |archive: &Archive, id: &str| {
+            let kinds = archive.kinds(space.clone()).unwrap();
+            kinds.into_iter().find(|k| k.id == id).unwrap().origin.map(|o| (o.source, o.template, o.changed))
+        };
+        assert_eq!(origin(&archive, &contract), None);
+        assert_eq!(origin(&archive, "letter"), Some((Some(url.clone()), Some("test.letters".into()), false)));
+        archive.set_word(space.clone(), "letter".into(), "Absender".into(), 4).unwrap();
+        assert_eq!(origin(&archive, "letter"), Some((Some(url.clone()), Some("test.letters".into()), true)));
         archive.remove_source(url).unwrap();
 
         // A file of kinds.
         let file = folder.join("kinds.json");
         std::fs::write(&file, br#"[{"id": "receipt", "name": "Receipt", "fields": []}]"#).unwrap();
         assert_eq!(archive.import_kinds(space.clone(), file.to_string_lossy().into_owned()).unwrap(), 1);
+        assert_eq!(origin(&archive, "receipt"), None, "a list of kinds is no template");
         archive.remove_kind(space.clone(), "receipt".into()).unwrap();
+        // A template as a file: taken from no catalog.
+        std::fs::write(
+            &file,
+            br#"{"author": "test", "name": "Notes", "kinds": [{"id": "note", "name": "Note", "fields": []}]}"#,
+        )
+        .unwrap();
+        assert_eq!(archive.import_kinds(space.clone(), file.to_string_lossy().into_owned()).unwrap(), 1);
+        assert_eq!(origin(&archive, "note"), Some((None, None, false)));
+        archive.remove_kind(space.clone(), "note".into()).unwrap();
         assert_eq!(archive.kinds(space).unwrap().len(), 2);
         // The reader in the background may still write; the folder is temporary anyway.
         let _ = std::fs::remove_dir_all(&folder);

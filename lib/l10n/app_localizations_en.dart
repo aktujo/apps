@@ -955,6 +955,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get addKind => 'Add a kind';
 
   @override
+  String kindFromTemplate(String template, String source) {
+    return 'From the template $template of $source';
+  }
+
+  @override
+  String get kindFromFile => 'From a template imported as a file';
+
+  @override
+  String get kindChangedHere => 'changed here since';
+
+  @override
   String get kindName => 'Name of the kind';
 
   @override
@@ -1094,9 +1105,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moveDown => 'Down';
 
   @override
-  String get findSheet => 'Find the sheet and correct its perspective';
-
-  @override
   String get corners => 'Corners';
 
   @override
@@ -1104,21 +1112,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get wholePhoto => 'Whole photo';
-
-  @override
-  String get straighten => 'Straighten';
-
-  @override
-  String get colour => 'Colour';
-
-  @override
-  String get colourKeep => 'as it is';
-
-  @override
-  String get colourGrey => 'grey';
-
-  @override
-  String get colourBlackWhite => 'black and white';
 
   @override
   String get trim => 'Trim the edges';

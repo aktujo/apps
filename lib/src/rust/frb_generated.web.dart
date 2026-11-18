@@ -42,6 +42,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  KindOrigin dco_decode_box_autoadd_kind_origin(dynamic raw);
+
+  @protected
   ScanOptions dco_decode_box_autoadd_scan_options(dynamic raw);
 
   @protected
@@ -73,6 +76,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   KindItem dco_decode_kind_item(dynamic raw);
+
+  @protected
+  KindOrigin dco_decode_kind_origin(dynamic raw);
 
   @protected
   List<String> dco_decode_list_String(dynamic raw);
@@ -127,6 +133,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  KindOrigin? dco_decode_opt_box_autoadd_kind_origin(dynamic raw);
 
   @protected
   BigInt? dco_decode_opt_box_autoadd_u_64(dynamic raw);
@@ -192,6 +201,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  KindOrigin sse_decode_box_autoadd_kind_origin(SseDeserializer deserializer);
+
+  @protected
   ScanOptions sse_decode_box_autoadd_scan_options(SseDeserializer deserializer);
 
   @protected
@@ -223,6 +235,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   KindItem sse_decode_kind_item(SseDeserializer deserializer);
+
+  @protected
+  KindOrigin sse_decode_kind_origin(SseDeserializer deserializer);
 
   @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
@@ -277,6 +292,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  KindOrigin? sse_decode_opt_box_autoadd_kind_origin(SseDeserializer deserializer);
 
   @protected
   BigInt? sse_decode_opt_box_autoadd_u_64(SseDeserializer deserializer);
@@ -348,6 +366,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_kind_origin(KindOrigin self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_scan_options(ScanOptions self, SseSerializer serializer);
 
   @protected
@@ -379,6 +400,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_kind_item(KindItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_kind_origin(KindOrigin self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
@@ -433,6 +457,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_kind_origin(KindOrigin? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_u_64(BigInt? self, SseSerializer serializer);

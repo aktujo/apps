@@ -1460,6 +1460,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  KindOrigin dco_decode_box_autoadd_kind_origin(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_kind_origin(raw);
+  }
+
+  @protected
   ScanOptions dco_decode_box_autoadd_scan_options(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_scan_options(raw);
@@ -1570,12 +1576,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   KindItem dco_decode_kind_item(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return KindItem(
       id: dco_decode_String(arr[0]),
       name: dco_decode_String(arr[1]),
       fields: dco_decode_list_field_def_item(arr[2]),
       words: dco_decode_list_word_item(arr[3]),
+      origin: dco_decode_opt_box_autoadd_kind_origin(arr[4]),
+    );
+  }
+
+  @protected
+  KindOrigin dco_decode_kind_origin(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return KindOrigin(
+      source: dco_decode_opt_String(arr[0]),
+      template: dco_decode_opt_String(arr[1]),
+      changed: dco_decode_bool(arr[2]),
     );
   }
 
@@ -1692,6 +1711,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   String? dco_decode_opt_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_String(raw);
+  }
+
+  @protected
+  KindOrigin? dco_decode_opt_box_autoadd_kind_origin(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_kind_origin(raw);
   }
 
   @protected
@@ -1878,6 +1903,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  KindOrigin sse_decode_box_autoadd_kind_origin(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_kind_origin(deserializer));
+  }
+
+  @protected
   ScanOptions sse_decode_box_autoadd_scan_options(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_scan_options(deserializer));
@@ -2005,7 +2036,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_name = sse_decode_String(deserializer);
     var var_fields = sse_decode_list_field_def_item(deserializer);
     var var_words = sse_decode_list_word_item(deserializer);
-    return KindItem(id: var_id, name: var_name, fields: var_fields, words: var_words);
+    var var_origin = sse_decode_opt_box_autoadd_kind_origin(deserializer);
+    return KindItem(id: var_id, name: var_name, fields: var_fields, words: var_words, origin: var_origin);
+  }
+
+  @protected
+  KindOrigin sse_decode_kind_origin(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_source = sse_decode_opt_String(deserializer);
+    var var_template = sse_decode_opt_String(deserializer);
+    var var_changed = sse_decode_bool(deserializer);
+    return KindOrigin(source: var_source, template: var_template, changed: var_changed);
   }
 
   @protected
@@ -2201,6 +2242,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_String(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  KindOrigin? sse_decode_opt_box_autoadd_kind_origin(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_kind_origin(deserializer));
     } else {
       return null;
     }
@@ -2408,6 +2460,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_kind_origin(KindOrigin self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_kind_origin(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_scan_options(ScanOptions self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_scan_options(self, serializer);
@@ -2499,6 +2557,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.name, serializer);
     sse_encode_list_field_def_item(self.fields, serializer);
     sse_encode_list_word_item(self.words, serializer);
+    sse_encode_opt_box_autoadd_kind_origin(self.origin, serializer);
+  }
+
+  @protected
+  void sse_encode_kind_origin(KindOrigin self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.source, serializer);
+    sse_encode_opt_String(self.template, serializer);
+    sse_encode_bool(self.changed, serializer);
   }
 
   @protected
@@ -2655,6 +2722,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_String(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_kind_origin(KindOrigin? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_kind_origin(self, serializer);
     }
   }
 

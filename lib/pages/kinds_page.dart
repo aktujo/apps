@@ -174,6 +174,14 @@ class _KindsPageState extends State<KindsPage> {
     await _load();
   }
 
+  /// Where a kind came from: the template and the source of its catalog, or a file; and whether it was changed here
+  /// since.
+  String _origin(AppLocalizations l, KindOrigin origin) {
+    final (template, source) = (origin.template, origin.source);
+    final from = template != null && source != null ? l.kindFromTemplate(template, source) : l.kindFromFile;
+    return origin.changed ? '$from · ${l.kindChangedHere}' : from;
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
@@ -207,7 +215,13 @@ class _KindsPageState extends State<KindsPage> {
                     margin: const EdgeInsets.only(top: 12),
                     child: ExpansionTile(
                       title: Text(kind.name),
-                      subtitle: Text(kind.fields.map((f) => f.name).join(', '), style: muted),
+                      subtitle: Text(
+                        [
+                          if (kind.fields.isNotEmpty) kind.fields.map((f) => f.name).join(', '),
+                          if (kind.origin != null) _origin(l, kind.origin!),
+                        ].join('\n'),
+                        style: muted,
+                      ),
                       childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
                       expandedCrossAxisAlignment: CrossAxisAlignment.start,
                       children: [

@@ -192,7 +192,9 @@ void main() {
     final file = File('${scratch.path}/Lease.pdf')..writeAsBytesSync('%PDF-1.4 lease'.codeUnits);
     await archive.addFiles(space: space, paths: [file.path]);
     final kindsFile = File('${scratch.path}/kinds.json')
-      ..writeAsStringSync('[{"id": "receipt", "name": "Receipt", "fields": []}]');
+      ..writeAsStringSync(
+        '{"author": "test", "name": "Receipts", "kinds": [{"id": "receipt", "name": "Receipt", "fields": []}]}',
+      );
 
     await tester.pumpWidget(
       AktujoApp(
@@ -221,6 +223,8 @@ void main() {
     await tester.tap(find.byTooltip('Import a file of kinds'));
     await waitFor(tester, find.text('1 kinds changed'));
     expect(find.text('Receipt'), findsOneWidget);
+    // A template tells where the kind came from; a kind made here has none.
+    expect(find.text('From a template imported as a file'), findsOneWidget);
 
     // The document: its kind chosen, a value typed.
     final document = (await archive.documents(space: space, words: '', bin: false)).single.id;
@@ -290,8 +294,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No pages yet.'), findsOneWidget);
     expect(find.text('Take a photo'), findsNothing, reason: 'a computer chooses images');
-    expect(find.text('Find the sheet and correct its perspective'), findsOneWidget);
-    await tester.tap(find.text('grey'));
+    expect(find.text('Find the sheet and correct its perspective (photos of paper)'), findsOneWidget);
+    await tester.tap(find.text('Grey'));
     await tester.tap(find.text('Choose images'));
     await waitFor(tester, find.byType(Image), timeout: const Duration(seconds: 30));
     await tester.scrollUntilVisible(find.text('Page 1'), 200);

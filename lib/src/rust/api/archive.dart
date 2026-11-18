@@ -9,7 +9,7 @@ import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `change_kind`, `changed`, `document_id`, `hex`, `improve`, `item`, `language`, `lock`, `member_item`, `optional`, `quad`, `reading_name`, `rights_name`, `rights_of`, `scanned`, `show`, `space_id`, `step_name`, `type_name`, `type_of`, `unhex`, `value_of`
 // These types are ignored because they are neither used by any `pub` functions nor (for structs and enums) marked `#[frb(unignore)]`: `HandedKey`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `get`, `set`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `get`, `set`
 
 /// A page of a scan as it will be, as PNG `width` pixels wide: the photo at `path`, the sheet cut out along
 /// `corners` (eight shares, or none), turned `turn` quarters and improved as `options` say.
@@ -431,10 +431,13 @@ class KindItem {
   final List<FieldDefItem> fields;
   final List<WordItem> words;
 
-  const KindItem({required this.id, required this.name, required this.fields, required this.words});
+  /// The template it was taken over from; none for a kind made here.
+  final KindOrigin? origin;
+
+  const KindItem({required this.id, required this.name, required this.fields, required this.words, this.origin});
 
   @override
-  int get hashCode => id.hashCode ^ name.hashCode ^ fields.hashCode ^ words.hashCode;
+  int get hashCode => id.hashCode ^ name.hashCode ^ fields.hashCode ^ words.hashCode ^ origin.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -444,7 +447,34 @@ class KindItem {
           id == other.id &&
           name == other.name &&
           fields == other.fields &&
-          words == other.words;
+          words == other.words &&
+          origin == other.origin;
+}
+
+/// Where a kind came from: the template it was taken over from – of a catalog, or as a file.
+class KindOrigin {
+  /// The address of the catalog's source; none for a template imported as a file.
+  final String? source;
+
+  /// The template's ID in its catalog; none like the source.
+  final String? template;
+
+  /// Whether the kind was changed here since it was taken over.
+  final bool changed;
+
+  const KindOrigin({this.source, this.template, required this.changed});
+
+  @override
+  int get hashCode => source.hashCode ^ template.hashCode ^ changed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is KindOrigin &&
+          runtimeType == other.runtimeType &&
+          source == other.source &&
+          template == other.template &&
+          changed == other.changed;
 }
 
 /// A member of a synchronised space.

@@ -71,6 +71,19 @@
   "kindsIntro": "The kinds of documents of this space – their fields, and the words that speak for them. aktujo has none built in: make your own, or take a template from a catalog.",
   "noKinds": "No kinds yet. Add one, or take a template from a catalog.",
   "addKind": "Add a kind",
+  "kindFromTemplate": "From the template {template} of {source}",
+  "@kindFromTemplate": {
+    "placeholders": {
+      "template": {
+        "type": "String"
+      },
+      "source": {
+        "type": "String"
+      }
+    }
+  },
+  "kindFromFile": "From a template imported as a file",
+  "kindChangedHere": "changed here since",
   "kindName": "Name of the kind",
   "rename": "Rename",
   "remove": "Remove",
@@ -142,15 +155,9 @@
   "turn": "Turn",
   "moveUp": "Up",
   "moveDown": "Down",
-  "findSheet": "Find the sheet and correct its perspective",
   "corners": "Corners",
   "cornersHint": "Drag each corner onto a corner of the sheet.",
   "wholePhoto": "Whole photo",
-  "straighten": "Straighten",
-  "colour": "Colour",
-  "colourKeep": "as it is",
-  "colourGrey": "grey",
-  "colourBlackWhite": "black and white",
   "trim": "Trim the edges",
   "saveScan": "Save as a document",
   "exported": "Exported: {n} documents.",
