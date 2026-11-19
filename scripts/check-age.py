@@ -25,6 +25,11 @@ SECURITY_FIXES = {
     ("rustls-webpki", "0.103.16"): "RUSTSEC-2026-0382",
     ("webpki-roots", "1.0.10"): "RUSTSEC-2026-0381",
     ("webpki-root-certs", "1.0.10"): "RUSTSEC-2026-0383",
+    # SQLite 3.54 in SQLCipher too comes only with libsqlite3-sys 0.40 (sqlcipher-src 420); rusqlite 0.42 is the first
+    # on it and asks for sqlite-wasm-rs 0.6.3 or later (WebAssembly only).
+    ("libsqlite3-sys", "0.40.0"): "RUSTSEC-2026-0459",
+    ("rusqlite", "0.42.0"): "RUSTSEC-2026-0459",
+    ("sqlite-wasm-rs", "0.6.3"): "RUSTSEC-2026-0459",
 }
 OWN = {"aktujo-base", "aktujo-blob", "aktujo-core", "aktujo-crypt", "aktujo-doc", "aktujo-extract", "aktujo-locales", "aktujo-log", "aktujo-relay", "aktujo-rules", "aktujo-scan", "aktujo-sdk", "aktujo-store", "aktujo-sync"}
 HEADERS = {"User-Agent": "aktujo-apps check-age (https://github.com/aktujo/apps)"}

@@ -38,9 +38,9 @@ dependencies = [
 
 [[package]]
 name = "aktujo-base"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3de84ddda0ba7991191dd8ec5f3b25b6ffd15e746c12b91ccfbb1bc0483e2599"
+checksum = "177fa72b1f2484bd55a8303da5a4bd8101b786bde1f6989c690c381571a4841e"
 dependencies = [
  "base64",
  "getrandom 0.4.3",
@@ -53,9 +53,9 @@ dependencies = [
 
 [[package]]
 name = "aktujo-blob"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ccdf36faf15cd1af2ce6f9e448d8cc2205e7ca535cfad41ad5a9563a589f315e"
+checksum = "e9b94d1d43e819d1b2f2ef6b8ee99ad4661d2a21a0455b679d0528f44bc74b8d"
 dependencies = [
  "aktujo-base",
  "sha2",
@@ -64,9 +64,9 @@ dependencies = [
 
 [[package]]
 name = "aktujo-core"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5bf6348cd4b97a9b7046484cb1a112331ac4e804ea34871db4f7c7bdf1cdfd9e"
+checksum = "625cae47b804ba5c4bb546e30f5ae3d6ea1f008c83d9c3ba87360fbde286dae3"
 dependencies = [
  "serde",
  "thiserror",
@@ -74,9 +74,9 @@ dependencies = [
 
 [[package]]
 name = "aktujo-crypt"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c52452ff6aa13a0fd683053c0200c16dd345eed02c6b62457aa00162fa7b9afc"
+checksum = "e453cf4d0199352c614c725508cbc04e6c4dd35ab44418e037a7787fc88f3780"
 dependencies = [
  "aktujo-base",
  "aktujo-log",
@@ -94,9 +94,9 @@ dependencies = [
 
 [[package]]
 name = "aktujo-doc"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b30dc50176dcdcb5d717e0337f1476468846bdd8c315d59c660a384b7c14e9c2"
+checksum = "58b28af88b12d25a389c2d546550174e45ebc48b7cb6932914d2e4c41c2a20c7"
 dependencies = [
  "aktujo-base",
  "aktujo-log",
@@ -107,9 +107,9 @@ dependencies = [
 
 [[package]]
 name = "aktujo-extract"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2b3cccdfcf47bbd6bb9ad2a7662908c107975a3421fcb8c42992ec668b84285c"
+checksum = "c0d3a3a2b4bab95241cb05590f640ffe355fa4a2ae0859606370641ddd62808a"
 dependencies = [
  "aktujo-base",
  "hayro",
@@ -119,15 +119,15 @@ dependencies = [
 
 [[package]]
 name = "aktujo-locales"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3a0963cc0a0ac2b1b094ac0bc3a364dcc3f22e3830612f5cded083677cca4ef4"
+checksum = "751d563446bb9357d2181c4c34ce5cfe04d67adba983d4f5e4612e922a5cb74f"
 
 [[package]]
 name = "aktujo-log"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3300ca6a7df1984834128344c0217df50414bcc2362d1285050b5c05b9768e9e"
+checksum = "d2a38b308641966c7903c53d2372f49b22eb1dfa8b779ede4d290606a8978161"
 dependencies = [
  "aktujo-base",
  "serde",
@@ -137,9 +137,9 @@ dependencies = [
 
 [[package]]
 name = "aktujo-relay"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f17423fd9d8dadb20109218a9937f89d3ab854a2eb13a8c5b07e901e0c58bda7"
+checksum = "2319f242001a2eea705d5e65daeab30b6a5c2707ff0a234e58bb833b94c99345"
 dependencies = [
  "aktujo-base",
  "aktujo-crypt",
@@ -152,9 +152,9 @@ dependencies = [
 
 [[package]]
 name = "aktujo-rules"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b8ca623e872d2c760f574fbbf05575de8e6e68a4e57cfa8bdb695b1dc134a73e"
+checksum = "9d3bcd94b9759270efc1d75444e1b77de3bb4c8b6505af5617a81c3836fe9511"
 dependencies = [
  "aktujo-doc",
  "aktujo-extract",
@@ -164,9 +164,9 @@ dependencies = [
 
 [[package]]
 name = "aktujo-scan"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "338b4b9aae77076154c7252371c35443cb9b670fc963eaff65be226ef71f9461"
+checksum = "34a327e9728c2945b620e540cf97a634a5ddb3c22a43429afe6442be3a08f794"
 dependencies = [
  "hayro",
  "image",
@@ -177,9 +177,9 @@ dependencies = [
 
 [[package]]
 name = "aktujo-sdk"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "417672d9524bf871ff4f4a72f3db84d673d5520493cb7c22166ace14c7470bbe"
+checksum = "24870fb7cac3279ff64569e192013f710cba3b693d5b18a6f00c6bf378bcc036"
 dependencies = [
  "aktujo-base",
  "aktujo-blob",
@@ -207,9 +207,9 @@ dependencies = [
 
 [[package]]
 name = "aktujo-store"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b4e235de831f2e5a534b399708db9ad54846e906b970f195231e6aff7a27aaea"
+checksum = "0963fbf206740220008274c948f1af19626bd2f944a57d22a9b955b04778e7ac"
 dependencies = [
  "aktujo-base",
  "aktujo-crypt",
@@ -220,9 +220,9 @@ dependencies = [
 
 [[package]]
 name = "aktujo-sync"
-version = "0.4.0"
+version = "0.4.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9b6b542affb37ae2a9cc4df474f49c77427b321c2d8f8aab77a99b3a029383a5"
+checksum = "4ea8c6a0072cd00708ff3f93da451a0f33baf151af2dfdc454e2c22ee93e709c"
 dependencies = [
  "aktujo-base",
  "aktujo-blob",
@@ -1064,15 +1064,6 @@ checksum = "e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1"
 
 [[package]]
 name = "hashbrown"
-version = "0.16.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "841d1cc9bed7f9236f321df977030373f4a4163ae1a7dbfe1a51a2c1a51d9100"
-dependencies = [
- "foldhash",
-]
-
-[[package]]
-name = "hashbrown"
 version = "0.17.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
@@ -1385,13 +1376,14 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
 name = "libsqlite3-sys"
-version = "0.38.2"
+version = "0.40.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f1d20bef17f513b9b3004532233187769cd072d790971f4e4da0e346eb6401e8"
+checksum = "b06e69070b7e12262b0cd90832f0a7396f142a2b330181255562decf9f0c6215"
 dependencies = [
  "cc",
  "openssl-sys",
  "pkg-config",
+ "sqlcipher-src",
  "vcpkg",
 ]
 
@@ -1804,19 +1796,18 @@ dependencies = [
 
 [[package]]
 name = "rsqlite-vfs"
-version = "0.1.1"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c51c9ae4df8a7fba42103df5c621fa3c37eccf3a3c650879e90fc48b11cc192c"
+checksum = "353b74f9810d5b085b6c42c9d86a5f0fdb795553235cdd48753b32e3809d18a7"
 dependencies = [
- "hashbrown 0.16.1",
  "thiserror",
 ]
 
 [[package]]
 name = "rusqlite"
-version = "0.40.2"
+version = "0.42.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "23f2a97da3e3873c73cb2a2e71b35c40ff95e0b1eefa8d72d8499a6928c3b5b3"
+checksum = "a4edff0039f148731aee2fd80f76dbfeb12d204ab3d1c544838d34e02151049b"
 dependencies = [
  "bitflags",
  "fallible-iterator",
@@ -2061,15 +2052,20 @@ dependencies = [
 ]
 
 [[package]]
-name = "sqlite-wasm-rs"
-version = "0.5.5"
+name = "sqlcipher-src"
+version = "420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "dc3efc0da82635d7e1ced0053bbbfa8c7ab9645d0bf36ceb4f7127bb85315d75"
+checksum = "fd6b5280ed2593d07b2816ec531821c15c306903bcca224716f1fbcc2bbfedfe"
+
+[[package]]
+name = "sqlite-wasm-rs"
+version = "0.6.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a6cd504cecbfe7eef649988840f9a6cb768d11085efec138f8e99f160632d867"
 dependencies = [
  "cc",
- "js-sys",
  "rsqlite-vfs",
- "wasm-bindgen",
+ "sqlcipher-src",
 ]
 
 [[package]]
