@@ -23,6 +23,7 @@ ROOT = next(
 # aktujo's own crates, released together with the apps (OWN).
 SECURITY_FIXES = {
     ("rustls-webpki", "0.103.16"): "RUSTSEC-2026-0382",
+    ("serde_json", "1.0.157"): "RUSTSEC-2026-0650",  # also RUSTSEC-2026-0649 and -0659
     ("webpki-roots", "1.0.10"): "RUSTSEC-2026-0381",
     ("webpki-root-certs", "1.0.10"): "RUSTSEC-2026-0383",
     # SQLite 3.54 in SQLCipher too comes only with libsqlite3-sys 0.40 (sqlcipher-src 420); rusqlite 0.42 is the first
