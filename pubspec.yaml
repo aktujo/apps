@@ -1,47 +1,49 @@
 # SPDX-License-Identifier: MIT
-# aktujo's app for macOS, iOS, Linux, Android and Windows (aktujo/aktujo, docs/rfc/0006-apps-and-sdk.md).
-# Dependencies are exact and at least two weeks old when taken; the Rust side is in rust/, built by cargokit through
-# the plugin in rust_builder/.
+# aktujo's app (spike, kernoid RFC 0011, 4): kernoid's shell with aktujo's archive as a feature that works on the
+# device; kernoid's kit from git at a release's tag. The one native library is rust/ (aktujo_bridge on kernoid_bridge), built by cargokit through rust_builder/.
 name: aktujo
 description: "aktujo on desktops and phones: scan, file, find – your documents, kept safe."
 publish_to: 'none'
-version: 0.2.0+1
+version: 0.5.0+1
 
 environment:
-  sdk: ^3.13.7
+  sdk: ^3.14.0
 
 dependencies:
   aktujo_bridge:
     path: rust_builder
-  file_selector: 1.1.0
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
-  flutter_rust_bridge: 2.13.0
   flutter_secure_storage: 11.2.0
-  intl: any
-  image_picker: 1.2.4
+  kernoid_bridge:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.8.4
+      path: kit/flutter/kernoid_bridge
+  kernoid_l10n:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.8.4
+      path: kit/flutter/kernoid_l10n
+  kernoid_shell:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.8.4
+      path: kit/flutter/kernoid_shell
+  kernoid_ui:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.8.4
+      path: kit/flutter/kernoid_ui
+  lucide_icons_flutter: 4.0.0
   path_provider: 2.1.6
-  share_plus: 13.3.1
 
 dev_dependencies:
   flutter_lints: 6.0.0
-  flutter_test:
-    sdk: flutter
   integration_test:
     sdk: flutter
-
-# Platform parts set back to their newest versions at least two weeks old (CLAUDE.md, Rules).
-dependency_overrides:
-  image_picker_ios: 0.8.13+13
+  flutter_test:
+    sdk: flutter
 
 flutter:
-  uses-material-design: true
-  generate: true
-  # Headings in Space Mono, as aktujo/brand has them (assets/fonts, OFL-1.1).
-  fonts:
-    - family: Space Mono
-      fonts:
-        - asset: assets/fonts/SpaceMono-Bold.ttf
-          weight: 700
+  uses-material-design: false

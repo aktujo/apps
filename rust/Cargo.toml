@@ -1,17 +1,18 @@
 # SPDX-License-Identifier: MIT
-# The Rust side of aktujo's apps: what Dart calls through flutter_rust_bridge (`src/api/`), on aktujo's SDK
-# (`aktujo-sdk`, MIT – docs/rfc/0006-apps-and-sdk.md in aktujo/aktujo). A workspace of its own; dependencies are exact
-# (`=`), permissive (`deny.toml`) and at least two weeks old when taken.
+# The app's one native library (kernoid RFC 0011, 4): a crate on kernoid's `kernoid_bridge`, whose generated API Dart
+# calls, with aktujo's part registered as the program `aktujo` (`kernoid_bridge::program`) on aktujo's SDK
+# (`aktujo-sdk`, MIT – docs/rfc/0006-apps-and-sdk.md and 0012-on-kernoid.md in aktujo/aktujo). A workspace of its own;
+# dependencies are exact (`=`), permissive (`deny.toml`) and at least two weeks old when taken.
 [workspace]
 
 [package]
 name = "aktujo_bridge"
-version = "0.2.0"
+version = "0.5.0"
 edition = "2024"
 rust-version = "1.94"
 license = "MIT"
 repository = "https://github.com/aktujo/apps"
-description = "The Rust side of aktujo's apps: the archive on the device, called from Dart"
+description = "The native library of aktujo's apps: kernoid's bridge and aktujo's archive on the device"
 publish = false
 
 [lib]
@@ -19,22 +20,17 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
 # aktujo's SDK: the archive on the device – from crates.io, in the version of aktujo's release.
-aktujo-sdk = { version = "=0.4.1", default-features = false, features = ["scan"] }
-flutter_rust_bridge = "=2.13.0"
-
-[dev-dependencies]
-# A relay in the test of synchronising (MIT, released with the SDK).
-aktujo-crypt = "=0.4.1"
-aktujo-relay = "=0.4.1"
-# The texts the app shares with aktujo's web app and terminal interface: read by scripts/l10n.py, not built in.
-aktujo-locales = "=0.4.1"
-tokio = { version = "=1.54.1", features = ["rt-multi-thread", "net"] }
-# Photos for the test of scanning, as aktujo-scan reads them.
-image = { version = "=0.25.10", default-features = false, features = ["png"] }
+aktujo-sdk = { version = "=0.5.0", default-features = false, features = ["scan"] }
+# kernoid's bridge, from git at the tag of the kernoid release whose Dart packages the app uses.
+kernoid_bridge = { git = "https://github.com/kernoid/kernoid", tag = "v0.8.4" }
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.157"
 
 [lints.rust]
-unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }
 missing_debug_implementations = "warn"
 
 [lints.clippy]
 all = { level = "warn", priority = -1 }
+
+[dev-dependencies]
+tokio = { version = "=1.53.3", features = ["rt-multi-thread", "macros"] }
