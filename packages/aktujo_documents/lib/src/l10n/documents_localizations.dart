@@ -2024,12 +2024,6 @@ abstract class DocumentsLocalizations {
   /// **'No documents yet. Add PDFs or images.'**
   String get noDocuments;
 
-  /// No description provided for @nothingFound.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing found.'**
-  String get nothingFound;
-
   /// No description provided for @waiting.
   ///
   /// In en, this message translates to:
@@ -2047,18 +2041,6 @@ abstract class DocumentsLocalizations {
   /// In en, this message translates to:
   /// **'could not be read'**
   String get failed;
-
-  /// No description provided for @save.
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get save;
-
-  /// No description provided for @cancel.
-  ///
-  /// In en, this message translates to:
-  /// **'Cancel'**
-  String get cancel;
 
   /// No description provided for @text.
   ///
@@ -2084,12 +2066,6 @@ abstract class DocumentsLocalizations {
   /// **'Out of the bin'**
   String get fromBin;
 
-  /// No description provided for @error.
-  ///
-  /// In en, this message translates to:
-  /// **'Something went wrong: {message}'**
-  String error(String message);
-
   /// No description provided for @syncHint.
   ///
   /// In en, this message translates to:
@@ -2107,12 +2083,6 @@ abstract class DocumentsLocalizations {
   /// In en, this message translates to:
   /// **'Write it down and keep it on paper. It is shown only now. Without it and without a device of this space, the space is lost.'**
   String get recoveryCodeHint;
-
-  /// No description provided for @done.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get done;
 
   /// No description provided for @syncedAt.
   ///
@@ -2239,18 +2209,6 @@ abstract class DocumentsLocalizations {
   /// In en, this message translates to:
   /// **'Name of the kind'**
   String get kindName;
-
-  /// No description provided for @rename.
-  ///
-  /// In en, this message translates to:
-  /// **'Rename'**
-  String get rename;
-
-  /// No description provided for @remove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get remove;
 
   /// No description provided for @removeKindConfirm.
   ///
@@ -2539,12 +2497,6 @@ abstract class DocumentsLocalizations {
   /// In en, this message translates to:
   /// **'More'**
   String get more;
-
-  /// No description provided for @tryAgain.
-  ///
-  /// In en, this message translates to:
-  /// **'Try again'**
-  String get tryAgain;
 
   /// No description provided for @spacesShow.
   ///

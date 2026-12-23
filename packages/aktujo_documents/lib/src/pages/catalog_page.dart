@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import 'package:kernoid_l10n/l10n/app_localizations.dart';
+import 'package:kernoid_shell/app/format.dart';
 import 'package:kernoid_ui/ui.dart';
 
 import '../archive.dart';
@@ -35,18 +37,18 @@ class _CatalogPageState extends State<CatalogPage> {
     setState(() => _loading = true);
     var sources = _sources;
     CatalogItem? catalog;
-    String? problem;
+    Object? problem;
     try {
       sources = await _archive.sources();
       if (mounted) setState(() => _sources = sources);
       catalog = await _archive.catalog(space: widget.space);
     } catch (error) {
-      problem = problemOf(error);
+      problem = error;
     }
     if (!mounted) return;
     setState(() {
       _catalog = catalog;
-      _problem = problem == null ? null : DocumentsLocalizations.of(context).error(problem);
+      _problem = problem == null ? null : failureText(AppLocalizations.of(context), problem);
       _loading = false;
     });
   }
@@ -56,7 +58,7 @@ class _CatalogPageState extends State<CatalogPage> {
     try {
       await action();
     } catch (error) {
-      if (mounted) setState(() => _problem = DocumentsLocalizations.of(context).error(problemOf(error)));
+      if (mounted) setState(() => _problem = failureText(AppLocalizations.of(context), error));
       return;
     }
     await _load();
@@ -76,7 +78,7 @@ class _CatalogPageState extends State<CatalogPage> {
     try {
       plan = await _archive.takeTemplate(space: widget.space, source: template.source, id: template.id, take: false);
     } catch (error) {
-      if (mounted) setState(() => _problem = l.error(problemOf(error)));
+      if (mounted) setState(() => _problem = failureText(AppLocalizations.of(context), error));
       return;
     }
     if (!mounted) return;
@@ -108,7 +110,11 @@ class _CatalogPageState extends State<CatalogPage> {
           ],
         ),
         actions: [
-          KButton(label: l.cancel, tone: KTone.quiet, onPressed: () => Navigator.of(context).pop(false)),
+          KButton(
+            label: AppLocalizations.of(context).cancel,
+            tone: KTone.quiet,
+            onPressed: () => Navigator.of(context).pop(false),
+          ),
           KButton(
             key: const ValueKey('take'),
             label: template.standing == 'update' ? l.update : l.catalogTake,

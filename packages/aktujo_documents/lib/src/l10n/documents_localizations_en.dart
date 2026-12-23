@@ -1078,9 +1078,6 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
   String get noDocuments => 'No documents yet. Add PDFs or images.';
 
   @override
-  String get nothingFound => 'Nothing found.';
-
-  @override
   String get waiting => 'waits to be read';
 
   @override
@@ -1088,12 +1085,6 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
 
   @override
   String get failed => 'could not be read';
-
-  @override
-  String get save => 'Save';
-
-  @override
-  String get cancel => 'Cancel';
 
   @override
   String get text => 'Text';
@@ -1108,11 +1099,6 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
   String get fromBin => 'Out of the bin';
 
   @override
-  String error(String message) {
-    return 'Something went wrong: $message';
-  }
-
-  @override
   String get syncHint =>
       'Keep this space in step with your other devices – and share it with other people – through a relay: a kernoid that you, or someone you trust, runs. Everything is end-to-end encrypted: the relay sees nothing.';
 
@@ -1122,9 +1108,6 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
   @override
   String get recoveryCodeHint =>
       'Write it down and keep it on paper. It is shown only now. Without it and without a device of this space, the space is lost.';
-
-  @override
-  String get done => 'Done';
 
   @override
   String syncedAt(String time) {
@@ -1195,12 +1178,6 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
 
   @override
   String get kindName => 'Name of the kind';
-
-  @override
-  String get rename => 'Rename';
-
-  @override
-  String get remove => 'Remove';
 
   @override
   String removeKindConfirm(String name) {
@@ -1359,9 +1336,6 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
 
   @override
   String get more => 'More';
-
-  @override
-  String get tryAgain => 'Try again';
 
   @override
   String get spacesShow => 'Spaces and folders';

@@ -1,18 +1,22 @@
 #!/bin/sh
 # SPDX-License-Identifier: MIT
-# Runs a command with a relay for the tests of synchronising (tools/test-relay), and stops the relay after it:
+# Runs a command with a relay for the tests of synchronising, and stops the relay after it:
 #   scripts/test-relay.sh cargo test --manifest-path rust/Cargo.toml
+# The relay is kernoid's own program, `kernoid-relay` on the PATH or the one KERNOID_RELAY names (README.md,
+# Development). It listens on a free port of this machine and keeps its file in a temporary directory.
 set -eu
-root=$(cd "$(dirname "$0")/.." && pwd)
-cargo build --quiet --manifest-path "$root/tools/test-relay/Cargo.toml" --target-dir "$root/tools/test-relay/target"
-said=$(mktemp)
-"$root/tools/test-relay/target/debug/test-relay" > "$said" &
+program=${KERNOID_RELAY:-kernoid-relay}
+command -v "$program" > /dev/null || { echo "$program not found – README.md, Development" >&2; exit 1; }
+folder=$(mktemp -d)
+KERNOID_RELAY__FOUNDING=anyone KERNOID_RELAY__HTTP__LISTEN=127.0.0.1:0 NO_COLOR=1 \
+  "$program" --data "$folder/data" --domain aktujo serve > "$folder/log" &
 relay=$!
-trap 'kill "$relay" 2>/dev/null || true; rm -f "$said"' EXIT
+trap 'kill "$relay" 2>/dev/null || true; wait "$relay" 2>/dev/null || true; rm -rf "$folder"' EXIT
 tries=0
-until [ -s "$said" ]; do
+# It says where it listens: "… address=127.0.0.1:<port> …".
+until address=$(sed -n 's/.*address=\([0-9.:]*\).*/\1/p' "$folder/log" | head -n 1) && [ -n "$address" ]; do
   tries=$((tries + 1))
-  [ "$tries" -lt 100 ] && kill -0 "$relay" 2>/dev/null || { echo "the relay did not start" >&2; exit 1; }
+  [ "$tries" -lt 100 ] && kill -0 "$relay" 2>/dev/null || { cat "$folder/log" >&2; echo "the relay did not start" >&2; exit 1; }
   sleep 0.1
 done
-AKTUJO_TEST_RELAY=$(cat "$said") "$@"
+AKTUJO_TEST_RELAY="http://$address/relay/aktujo" "$@"

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: MIT
+import 'package:kernoid_l10n/l10n/app_localizations.dart';
 import 'package:kernoid_ui/ui.dart';
 
 import '../l10n/documents_localizations.dart';
@@ -55,7 +56,7 @@ class _AskLineState extends State<_AskLine> {
     ),
     actions: [
       KButton(
-        label: DocumentsLocalizations.of(context).cancel,
+        label: AppLocalizations.of(context).cancel,
         tone: KTone.quiet,
         onPressed: () => Navigator.of(context).pop(),
       ),

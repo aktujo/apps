@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import 'package:kernoid_l10n/l10n/app_localizations.dart';
+import 'package:kernoid_shell/app/format.dart';
 import 'package:kernoid_ui/ui.dart';
 
 import '../archive.dart';
@@ -49,7 +51,7 @@ class _JoinPageState extends State<JoinPage> {
       final space = await action();
       if (mounted) Navigator.of(context).pop(space);
     } catch (error) {
-      if (mounted) setState(() => _problem = DocumentsLocalizations.of(context).error(problemOf(error)));
+      if (mounted) setState(() => _problem = failureText(AppLocalizations.of(context), error));
     }
     if (mounted) setState(() => _busy = false);
   }

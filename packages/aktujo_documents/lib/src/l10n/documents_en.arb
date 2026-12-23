@@ -543,28 +543,16 @@
   "documents": "Documents",
   "bin": "Bin",
   "noDocuments": "No documents yet. Add PDFs or images.",
-  "nothingFound": "Nothing found.",
   "waiting": "waits to be read",
   "reading": "is being read",
   "failed": "could not be read",
-  "save": "Save",
-  "cancel": "Cancel",
   "text": "Text",
   "noText": "No text read yet.",
   "toBin": "Into the bin",
   "fromBin": "Out of the bin",
-  "error": "Something went wrong: {message}",
-  "@error": {
-    "placeholders": {
-      "message": {
-        "type": "String"
-      }
-    }
-  },
   "syncHint": "Keep this space in step with your other devices – and share it with other people – through a relay: a kernoid that you, or someone you trust, runs. Everything is end-to-end encrypted: the relay sees nothing.",
   "deviceNameHint": "The other members see it – \"Laptop\" or \"Anna's phone\", for example.",
   "recoveryCodeHint": "Write it down and keep it on paper. It is shown only now. Without it and without a device of this space, the space is lost.",
-  "done": "Done",
   "syncedAt": "Synced {time}",
   "@syncedAt": {
     "placeholders": {
@@ -610,8 +598,6 @@
   "kindFromFile": "From a template imported as a file",
   "kindChangedHere": "changed here since",
   "kindName": "Name of the kind",
-  "rename": "Rename",
-  "remove": "Remove",
   "removeKindConfirm": "Remove the kind {name}? Documents keep it as their kind.",
   "@removeKindConfirm": {
     "placeholders": {
@@ -702,7 +688,6 @@
     }
   },
   "more": "More",
-  "tryAgain": "Try again",
   "spacesShow": "Spaces and folders",
   "folderRename": "Rename folder",
   "folderRemove": "Remove folder",

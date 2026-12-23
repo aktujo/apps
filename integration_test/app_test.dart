@@ -149,11 +149,11 @@ void main() {
       await enter(tester, 'ask-text', 'Home');
       await tap(tester, key('ask-confirm'));
       await tap(tester, find.text('Add files'));
+      await waitFor(tester, find.text('1 added'));
       await waitFor(tester, find.text('Lease 2026'));
-      expect(find.text('1 added'), findsOneWidget);
 
       await enter(tester, 'search', 'nothing like it');
-      await waitFor(tester, find.text('Nothing found.'));
+      await waitFor(tester, find.text('Nothing found'));
       // More words than the search takes: said so, and gone with the next search.
       await enter(tester, 'search', 'word ' * 100);
       await waitFor(tester, find.text('Too many words to search for at once.'));

@@ -18,9 +18,6 @@ List<T> _list<T>(dynamic json, T Function(Json) of) => [for (final item in json 
 
 List<String> _strings(dynamic json) => (json as List<dynamic>).cast<String>();
 
-/// What went wrong, in words.
-String problemOf(Object error) => error is KernoidError ? error.message : '$error';
-
 /// The archive on this device: its spaces and documents. The native library holds one at a time, opened by
 /// `openArchive`.
 class Archive {

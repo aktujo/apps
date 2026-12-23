@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: MIT
 import 'package:flutter/services.dart';
-import 'package:intl/intl.dart';
+import 'package:kernoid_l10n/l10n/app_localizations.dart';
+import 'package:kernoid_shell/app/format.dart';
+import 'package:kernoid_shell/widgets/states.dart';
 import 'package:kernoid_ui/ui.dart';
 
 import '../archive.dart';
@@ -22,8 +24,10 @@ class SyncPage extends StatefulWidget {
 class _SyncPageState extends State<SyncPage> {
   SpaceItem? _space;
   List<MemberItem> _members = [];
-  String? _message;
   String? _problem;
+
+  /// Why the space could not be shown.
+  Object? _failure;
   bool _busy = false;
 
   /// Whether the invitation is for another person, and what it allows.
@@ -56,11 +60,12 @@ class _SyncPageState extends State<SyncPage> {
       if (!mounted) return;
       setState(() {
         _space = space;
+        _failure = null;
         _members = members;
         if (_name.text.isEmpty && name != null) _name.text = name;
       });
     } catch (error) {
-      if (mounted) setState(() => _problem = DocumentsLocalizations.of(context).error(problemOf(error)));
+      if (mounted) setState(() => _failure = error);
     }
   }
 
@@ -72,7 +77,7 @@ class _SyncPageState extends State<SyncPage> {
     try {
       await action();
     } catch (error) {
-      if (mounted) setState(() => _problem = DocumentsLocalizations.of(context).error(problemOf(error)));
+      if (mounted) setState(() => _problem = failureText(AppLocalizations.of(context), error));
     }
     if (mounted) setState(() => _busy = false);
     await _load();
@@ -89,11 +94,9 @@ class _SyncPageState extends State<SyncPage> {
     final report = await _archive.syncNow(space: widget.space);
     if (!mounted) return;
     final l = DocumentsLocalizations.of(context);
-    setState(
-      () => _message = [
-        l.syncReport(report.received, report.sent),
-        if (report.added > 0) l.syncAdded(report.added),
-      ].join(' · '),
+    KToast.show(
+      context,
+      [l.syncReport(report.received, report.sent), if (report.added > 0) l.syncAdded(report.added)].join(' · '),
     );
   });
 
@@ -130,7 +133,7 @@ class _SyncPageState extends State<SyncPage> {
 
   /// Shows a secret – a recovery code, an invitation – to copy, once; only its button closes it.
   Future<void> _show(String title, String hint, String text) {
-    final l = DocumentsLocalizations.of(context);
+    final kit = AppLocalizations.of(context);
     return showKDialog<void>(
       context,
       dismissible: false,
@@ -152,16 +155,16 @@ class _SyncPageState extends State<SyncPage> {
         ),
         actions: [
           KButton(
-            label: l.syncCopy,
+            label: kit.copy,
             icon: KIcons.copy,
             onPressed: () async {
               await Clipboard.setData(ClipboardData(text: text));
-              if (context.mounted) KToast.show(context, l.syncCopied);
+              if (context.mounted) KToast.show(context, kit.copied);
             },
           ),
           KButton(
             key: const ValueKey('secret-done'),
-            label: l.done,
+            label: kit.done,
             tone: KTone.primary,
             onPressed: () => Navigator.of(context).pop(),
           ),
@@ -185,11 +188,14 @@ class _SyncPageState extends State<SyncPage> {
     return KScaffold(
       topBar: KTopBar(title: l.syncTitle),
       body: space == null
-          ? (_problem == null ? const KLoading() : Center(child: Problem(_problem!)))
+          ? (_failure == null ? const KLoading() : ErrorView(error: _failure!, onRetry: _load))
           : PageList(
               children: [
                 Muted(l.syncHint),
-                if (_problem != null) Problem(_problem!),
+                if (_problem != null)
+                  Problem(_problem!)
+                else if (_failure != null)
+                  Problem(failureText(AppLocalizations.of(context), _failure!)),
                 const SizedBox(height: 16),
                 if (space.relay == null) ..._notSynced(l) else ..._synced(l, space),
               ],
@@ -234,14 +240,10 @@ class _SyncPageState extends State<SyncPage> {
             Muted(
               at == null
                   ? l.notSynced
-                  : l.syncedAt(
-                      DateFormat.jm(Localizations.localeOf(context).toLanguageTag())
-                          .format(DateTime.fromMillisecondsSinceEpoch(at)),
-                    ),
+                  : l.syncedAt(shortDate(context, DateTime.fromMillisecondsSinceEpoch(at).toIso8601String())),
             ),
             if (space.queued > 0) Muted(l.syncQueued(space.queued)),
             if (space.syncProblem != null) Problem(space.syncProblem!),
-            if (_message != null) Muted(_message!),
             const SizedBox(height: 12),
             KButton(label: l.syncNow, icon: KIcons.refreshCw, busy: _busy, onPressed: _busy ? null : _syncNow),
           ],
@@ -382,7 +384,11 @@ class _LeavingState extends State<_Leaving> {
         ],
       ),
       actions: [
-        KButton(label: l.cancel, tone: KTone.quiet, onPressed: () => Navigator.of(context).pop()),
+        KButton(
+          label: AppLocalizations.of(context).cancel,
+          tone: KTone.quiet,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         KButton(
           key: const ValueKey('leaving-done'),
           label: l.syncRemove,

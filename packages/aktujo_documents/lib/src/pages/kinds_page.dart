@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: MIT
 import 'package:file_selector/file_selector.dart';
+import 'package:kernoid_l10n/l10n/app_localizations.dart';
+import 'package:kernoid_shell/app/format.dart';
+import 'package:kernoid_shell/widgets/states.dart';
 import 'package:kernoid_ui/ui.dart';
 
 import '../archive.dart';
@@ -28,7 +31,6 @@ class _KindsPageState extends State<KindsPage> {
 
   /// The kinds shown with their fields and words.
   final _open = <String>{};
-  String? _message;
   String? _problem;
 
   Archive get _archive => widget.archive;
@@ -41,22 +43,22 @@ class _KindsPageState extends State<KindsPage> {
 
   /// Does something and shows the kinds as they are after it.
   Future<void> _run(Future<void> Function() action) async {
-    String? problem;
+    Object? problem;
     try {
       await action();
     } catch (error) {
-      problem = problemOf(error);
+      problem = error;
     }
     List<KindItem>? kinds;
     try {
       kinds = await _archive.kinds(space: widget.space);
     } catch (error) {
-      problem ??= problemOf(error);
+      problem ??= error;
     }
     if (!mounted) return;
     setState(() {
       _kinds = kinds ?? _kinds ?? const [];
-      _problem = problem == null ? null : DocumentsLocalizations.of(context).error(problem);
+      _problem = problem == null ? null : failureText(AppLocalizations.of(context), problem);
     });
   }
 
@@ -69,14 +71,16 @@ class _KindsPageState extends State<KindsPage> {
 
   Future<void> _rename(KindItem kind) async {
     final l = DocumentsLocalizations.of(context);
-    final name = await askText(context, title: l.rename, label: l.kindName, initial: kind.name, confirm: l.save);
+    final kit = AppLocalizations.of(context);
+    final name = await askText(context, title: kit.rename, label: l.kindName, initial: kind.name, confirm: kit.save);
     if (name == null) return;
     await _run(() => _archive.renameKind(space: widget.space, kind: kind.id, name: name));
   }
 
   Future<void> _remove(KindItem kind) async {
     final l = DocumentsLocalizations.of(context);
-    if (!await confirmAction(context, text: l.removeKindConfirm(kind.name), confirm: l.remove, danger: true)) return;
+    final kit = AppLocalizations.of(context);
+    if (!await confirmAction(context, text: l.removeKindConfirm(kind.name), confirm: kit.remove, danger: true)) return;
     await _run(() => _archive.removeKind(space: widget.space, kind: kind.id));
   }
 
@@ -107,7 +111,7 @@ class _KindsPageState extends State<KindsPage> {
     if (path == null) return;
     await _run(() async {
       final changed = await _archive.importKinds(space: widget.space, path: path);
-      if (mounted) setState(() => _message = DocumentsLocalizations.of(context).imported(changed));
+      if (mounted) KToast.show(context, DocumentsLocalizations.of(context).imported(changed));
     });
   }
 
@@ -145,7 +149,6 @@ class _KindsPageState extends State<KindsPage> {
           : PageList(
               children: [
                 Muted(l.kindsIntro),
-                if (_message != null) Muted(_message!),
                 if (_problem != null) Problem(_problem!),
                 const SizedBox(height: 12),
                 Align(
@@ -155,7 +158,7 @@ class _KindsPageState extends State<KindsPage> {
                 if (kinds.isEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 24),
-                    child: Text(l.noKinds, style: KText.body(context.k)),
+                    child: EmptyView(l.noKinds, icon: KIcons.listChecks),
                   ),
                 for (final kind in kinds) _kind(l, kind),
               ],
@@ -164,6 +167,7 @@ class _KindsPageState extends State<KindsPage> {
   }
 
   Widget _kind(DocumentsLocalizations l, KindItem kind) {
+    final kit = AppLocalizations.of(context);
     final k = context.k;
     final open = _open.contains(kind.id);
     return KCard(
@@ -215,7 +219,7 @@ class _KindsPageState extends State<KindsPage> {
                         for (final word in kind.words)
                           KChip(
                             label: '${word.word} ${word.weight}',
-                            tooltip: l.remove,
+                            tooltip: kit.remove,
                             onDeleted: () => _run(
                               () => _archive.setWord(space: widget.space, kind: kind.id, word: word.word, weight: 0),
                             ),
@@ -230,8 +234,8 @@ class _KindsPageState extends State<KindsPage> {
                     children: [
                       KButton(label: l.addField, onPressed: () => _addField(kind)),
                       KButton(label: l.addWord, onPressed: () => _addWord(kind)),
-                      KButton(label: l.rename, onPressed: () => _rename(kind)),
-                      KButton(label: l.remove, tone: KTone.danger, onPressed: () => _remove(kind)),
+                      KButton(label: kit.rename, onPressed: () => _rename(kind)),
+                      KButton(label: kit.remove, tone: KTone.danger, onPressed: () => _remove(kind)),
                     ],
                   ),
                 ],
@@ -297,7 +301,11 @@ class _NewFieldState extends State<_NewField> {
         ],
       ),
       actions: [
-        KButton(label: l.cancel, tone: KTone.quiet, onPressed: () => Navigator.of(context).pop()),
+        KButton(
+          label: AppLocalizations.of(context).cancel,
+          tone: KTone.quiet,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         KButton(key: const ValueKey('field-done'), label: l.addField, tone: KTone.primary, onPressed: _done),
       ],
     );
@@ -352,7 +360,11 @@ class _NewWordState extends State<_NewWord> {
         ],
       ),
       actions: [
-        KButton(label: l.cancel, tone: KTone.quiet, onPressed: () => Navigator.of(context).pop()),
+        KButton(
+          label: AppLocalizations.of(context).cancel,
+          tone: KTone.quiet,
+          onPressed: () => Navigator.of(context).pop(),
+        ),
         KButton(key: const ValueKey('word-done'), label: l.addWord, tone: KTone.primary, onPressed: _done),
       ],
     );

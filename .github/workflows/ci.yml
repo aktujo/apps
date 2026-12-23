@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 # The app on all five platforms at once (aktujo/aktujo, docs/rfc/0012-on-kernoid.md): the Rust side tested – with a
-# relay beside it (tools/test-relay) – and its dependencies checked; the translations generated and compared; format,
+# relay beside it (kernoid's program kernoid-relay) – and its dependencies checked; the translations generated and compared; format,
 # analysis and tests of Dart; a build for macOS, iOS (simulator), Linux, Android and Windows. aktujo's SDK comes from
 # crates.io, kernoid's app kit from git at a release's tag. Flutter comes from
 # its repository at the version named here, Rust from rust/rust-toolchain.toml. The licence check (REUSE) and the
@@ -34,14 +34,12 @@ jobs:
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
         with:
-          workspaces: |
-            apps/rust
-            apps/tools/test-relay
+          workspaces: apps/rust
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
+      - name: kernoid's relay as a program, in the release of the kit
+        run: cargo install kernoid-relay --version 0.10.0 --locked --no-default-features --features program
       - run: ../scripts/test-relay.sh cargo test --locked
-      - run: cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings
-        working-directory: apps/tools/test-relay
 
   deps:
     runs-on: ubuntu-latest

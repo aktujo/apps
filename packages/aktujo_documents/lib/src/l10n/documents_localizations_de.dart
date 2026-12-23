@@ -1080,9 +1080,6 @@ class DocumentsLocalizationsDe extends DocumentsLocalizations {
   String get noDocuments => 'Noch keine Dokumente. Füge PDFs oder Bilder hinzu.';
 
   @override
-  String get nothingFound => 'Nichts gefunden.';
-
-  @override
   String get waiting => 'wartet aufs Lesen';
 
   @override
@@ -1090,12 +1087,6 @@ class DocumentsLocalizationsDe extends DocumentsLocalizations {
 
   @override
   String get failed => 'konnte nicht gelesen werden';
-
-  @override
-  String get save => 'Speichern';
-
-  @override
-  String get cancel => 'Abbrechen';
 
   @override
   String get text => 'Text';
@@ -1110,11 +1101,6 @@ class DocumentsLocalizationsDe extends DocumentsLocalizations {
   String get fromBin => 'Aus dem Papierkorb';
 
   @override
-  String error(String message) {
-    return 'Etwas ist schiefgegangen: $message';
-  }
-
-  @override
   String get syncHint =>
       'Halte diesen Space mit deinen anderen Geräten gleich – und teile ihn mit anderen Menschen – über ein Relay: ein kernoid, das du selbst betreibst oder jemand, dem du vertraust. Alles ist Ende-zu-Ende verschlüsselt: Das Relay sieht nichts.';
 
@@ -1124,9 +1110,6 @@ class DocumentsLocalizationsDe extends DocumentsLocalizations {
   @override
   String get recoveryCodeHint =>
       'Schreib ihn auf und bewahre ihn auf Papier auf. Er wird nur jetzt gezeigt. Ohne ihn und ohne ein Gerät dieses Space ist der Space verloren.';
-
-  @override
-  String get done => 'Fertig';
 
   @override
   String syncedAt(String time) {
@@ -1198,12 +1181,6 @@ class DocumentsLocalizationsDe extends DocumentsLocalizations {
 
   @override
   String get kindName => 'Name der Art';
-
-  @override
-  String get rename => 'Umbenennen';
-
-  @override
-  String get remove => 'Entfernen';
 
   @override
   String removeKindConfirm(String name) {
@@ -1362,9 +1339,6 @@ class DocumentsLocalizationsDe extends DocumentsLocalizations {
 
   @override
   String get more => 'Mehr';
-
-  @override
-  String get tryAgain => 'Noch einmal versuchen';
 
   @override
   String get spacesShow => 'Spaces und Ordner';

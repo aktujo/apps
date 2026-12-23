@@ -28,7 +28,6 @@ An archive of an app up to 0.2 is not read: the app makes a new one beside it an
 | `packages/aktujo_documents/` | the documents as a feature for any app on kernoid's shell: the archive in Dart, opening it, the pages, their texts in English and German |
 | `rust/` | the app's one native library (`aktujo_bridge`): kernoid's bridge and the program `aktujo` – `src/archive.rs` translates `aktujo-sdk`, `src/program.rs` answers in JSON; a workspace of its own with exact, permissive dependencies |
 | `rust_builder/` | cargokit, which builds `rust/` for each platform, and the key store for Android |
-| `tools/test-relay/` | a relay in memory for the tests – never part of the app (it is built from AGPL code) |
 | `integration_test/` | the app with its real Rust side, on a device |
 
 ## Development
@@ -39,7 +38,11 @@ from its repository at a release's tag.
 **OPEN:** kernoid 0.10.0 and aktujo's SDK on it are not released yet. Until then this builds only against checkouts of
 both: a `pubspec_overrides.yaml` here and in `packages/aktujo_documents/` that names the kit's four packages by path, and
 a `.cargo/config.toml` with `[patch]` entries for kernoid's and aktujo's crates (none of them tracked); the versions in
-`rust/Cargo.lock` and `tools/test-relay/Cargo.lock` are set again after the releases.
+`rust/Cargo.lock` are set again after the releases.
+
+The tests of synchronising run beside kernoid's own relay, as a program:
+`cargo install kernoid-relay --version 0.10.0 --locked --no-default-features --features program` – or name one with
+`KERNOID_RELAY`.
 
 ```sh
 flutter pub get

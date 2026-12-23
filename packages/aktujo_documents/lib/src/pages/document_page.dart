@@ -1,4 +1,7 @@
 // SPDX-License-Identifier: MIT
+import 'package:kernoid_l10n/l10n/app_localizations.dart';
+import 'package:kernoid_shell/app/format.dart';
+import 'package:kernoid_shell/widgets/states.dart';
 import 'package:kernoid_ui/ui.dart';
 
 import '../archive.dart';
@@ -21,7 +24,7 @@ class DocumentPage extends StatefulWidget {
 class _DocumentPageState extends State<DocumentPage> {
   DocumentDetail? _detail;
   List<KindItem> _kinds = [];
-  String? _problem;
+  Object? _failure;
   final _folder = TextEditingController();
 
   Archive get _archive => widget.archive;
@@ -48,10 +51,10 @@ class _DocumentPageState extends State<DocumentPage> {
       setState(() {
         _detail = detail;
         _kinds = kinds;
-        _problem = null;
+        _failure = null;
       });
     } catch (error) {
-      if (mounted) setState(() => _problem = DocumentsLocalizations.of(context).error(problemOf(error)));
+      if (mounted) setState(() => _failure = error);
     }
   }
 
@@ -63,7 +66,7 @@ class _DocumentPageState extends State<DocumentPage> {
       label: typeLabel(l, field.fieldType),
       initial: field.value.isEmpty ? (field.suggested ?? '') : field.value,
       hint: typeHint(l, field.fieldType),
-      action: l.save,
+      action: AppLocalizations.of(context).save,
     );
     if (text == null) return;
     await _run(() => _archive.setField(space: widget.space, document: widget.document, key: field.key, text: text));
@@ -71,7 +74,7 @@ class _DocumentPageState extends State<DocumentPage> {
 
   Future<void> _rename(String title) async {
     final l = DocumentsLocalizations.of(context);
-    final text = await askText(context, title: l.docTitle, initial: title, confirm: l.save);
+    final text = await askText(context, title: l.docTitle, initial: title, confirm: AppLocalizations.of(context).save);
     if (text == null) return;
     await _run(() => _archive.setTitle(space: widget.space, document: widget.document, title: text));
   }
@@ -91,7 +94,7 @@ class _DocumentPageState extends State<DocumentPage> {
     if (detail == null) {
       return KScaffold(
         topBar: const KTopBar(),
-        body: _problem == null ? const KLoading() : Center(child: Problem(_problem!)),
+        body: _failure == null ? const KLoading() : ErrorView(error: _failure!, onRetry: () => _run(() async {})),
       );
     }
     final item = detail.item;
@@ -111,7 +114,7 @@ class _DocumentPageState extends State<DocumentPage> {
       body: PageList(
         children: [
           Muted([item.date, ?item.kind].join(' · ')),
-          if (_problem != null) Problem(_problem!),
+          if (_failure != null) Problem(failureText(AppLocalizations.of(context), _failure!)),
           const SizedBox(height: 12),
           KSection(
             title: l.docFolders,
@@ -216,7 +219,7 @@ class _DocumentPageState extends State<DocumentPage> {
                     dense: true,
                     leading: Muted('v${version.number}'),
                     title: Text(version.name),
-                    subtitle: Text('${version.mediaType} · ${(version.size / 1024).ceil()} KiB'),
+                    subtitle: Text('${version.mediaType} · ${bytes(version.size)}'),
                   ),
               ],
             ),

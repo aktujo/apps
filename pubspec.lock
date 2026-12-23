@@ -405,31 +405,31 @@ packages:
   kernoid_bridge:
     dependency: "direct dev"
     description:
-      path: "../kernoid-snap-aktujo/kit/flutter/kernoid_bridge"
+      path: "../kernoid-0.10.0/kit/flutter/kernoid_bridge"
       relative: true
     source: path
-    version: "0.9.0"
+    version: "0.10.0"
   kernoid_l10n:
     dependency: "direct dev"
     description:
-      path: "../kernoid-snap-aktujo/kit/flutter/kernoid_l10n"
+      path: "../kernoid-0.10.0/kit/flutter/kernoid_l10n"
       relative: true
     source: path
-    version: "0.9.0"
+    version: "0.10.0"
   kernoid_shell:
     dependency: "direct main"
     description:
-      path: "../kernoid-snap-aktujo/kit/flutter/kernoid_shell"
+      path: "../kernoid-0.10.0/kit/flutter/kernoid_shell"
       relative: true
     source: path
-    version: "0.9.0"
+    version: "0.10.0"
   kernoid_ui:
     dependency: "direct main"
     description:
-      path: "../kernoid-snap-aktujo/kit/flutter/kernoid_ui"
+      path: "../kernoid-0.10.0/kit/flutter/kernoid_ui"
       relative: true
     source: path
-    version: "0.9.0"
+    version: "0.10.0"
   leak_tracker:
     dependency: transitive
     description:

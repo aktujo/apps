@@ -14,10 +14,11 @@ The apps of aktujo – one Flutter app for macOS, iOS, Linux, Android and Window
 - **Everything included:** one edition, every feature free; no paid tiers, licence keys or unlocks.
 - **No telemetry.** Only connections that are technically needed or that users start themselves.
 - **On the SDK only:** the archive is `aktujo-sdk`'s; `rust/src/` translates it for Dart and nothing more. No code of
-  aktujo's program (API, terminal interface, command line), which is AGPL, and none of kernoid's relay but in
-  `tools/test-relay/`, which is no part of the app.
+  aktujo's program (API, terminal interface, command line), which is AGPL, and none of kernoid's relay: the
+  tests run its program beside the app (`scripts/test-relay.sh`).
 - **On kernoid's kit:** pages are built from `kernoid_ui` – no Material, no Cupertino – and work before anyone signs in.
-  What the kit lacks is asked of kernoid, not copied; the key store for Android is the one exception (`rust_builder/`).
+  What the kit has is used, not built again: its texts (`AppLocalizations`), notes (`KToast`), errors and empty pages
+  (`ErrorView`, `EmptyView`), formats (`kernoid_shell/app/format.dart`). What it lacks is asked of kernoid, not copied; the key store for Android is the one exception (`rust_builder/`).
 - **Pure:** no kinds of documents or rules built in – as in aktujo itself.
 - The same functions on every platform; mobile can do what desktop can.
 

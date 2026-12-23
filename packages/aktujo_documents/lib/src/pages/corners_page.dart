@@ -2,6 +2,8 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
+import 'package:kernoid_l10n/l10n/app_localizations.dart';
+import 'package:kernoid_shell/app/format.dart';
 import 'package:kernoid_ui/ui.dart';
 
 import '../archive.dart';
@@ -62,7 +64,7 @@ class _CornersPageState extends State<CornersPage> {
         _size = size;
       });
     } catch (error) {
-      if (mounted) setState(() => _problem = DocumentsLocalizations.of(context).error(problemOf(error)));
+      if (mounted) setState(() => _problem = failureText(AppLocalizations.of(context), error));
     }
   }
 
@@ -85,7 +87,7 @@ class _CornersPageState extends State<CornersPage> {
           KButton(label: l.wholePhoto, tone: KTone.quiet, onPressed: () => Navigator.of(context).pop(<double>[])),
           KButton(
             key: const ValueKey('corners-done'),
-            label: l.done,
+            label: AppLocalizations.of(context).done,
             tone: KTone.primary,
             onPressed: sheet ? () => Navigator.of(context).pop(_corners) : null,
           ),

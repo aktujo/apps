@@ -2,6 +2,7 @@
 import 'package:kernoid_bridge/kernoid_bridge.dart';
 import 'package:kernoid_l10n/l10n/app_localizations.dart';
 import 'package:kernoid_shell/kernoid_shell.dart';
+import 'package:kernoid_shell/widgets/states.dart';
 import 'package:kernoid_ui/ui.dart';
 
 import 'archive.dart';
@@ -78,7 +79,6 @@ class _OpeningState extends State<_Opening> {
 
   @override
   Widget build(BuildContext context) {
-    final l = DocumentsLocalizations.of(context);
     return FutureBuilder(
       future: _archive,
       builder: (context, opened) {
@@ -87,19 +87,7 @@ class _OpeningState extends State<_Opening> {
           return const KScaffold(body: KLoading());
         }
         return KScaffold(
-          body: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(l.error(problemOf(opened.error!)), textAlign: TextAlign.center),
-                  const SizedBox(height: 12),
-                  KButton(label: l.tryAgain, onPressed: () => setState(() => _archive = widget.feature._openAgain())),
-                ],
-              ),
-            ),
-          ),
+          body: ErrorView(error: opened.error!, onRetry: () => setState(() => _archive = widget.feature._openAgain())),
         );
       },
     );

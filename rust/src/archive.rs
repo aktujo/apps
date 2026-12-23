@@ -22,6 +22,7 @@ use aktujo_sdk::{
     Colour, Crop, Improve, Quad, VersionFile, Zip, ZipFiles, combined, export, export_name, import, page_png,
     preview_png,
 };
+use kernoid_codec::hex;
 use serde::{Deserialize, Serialize};
 
 /// How often synchronised spaces are synchronised, besides after every change.
@@ -41,20 +42,11 @@ impl KeyStore for HandedKey {
     }
 }
 
-fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|b| format!("{b:02x}")).collect()
-}
-
-fn unhex(text: &str) -> Option<[u8; 32]> {
-    let text = text.trim();
-    if text.len() != 64 {
-        return None;
-    }
-    let mut key = [0u8; 32];
-    for (i, byte) in key.iter_mut().enumerate() {
-        *byte = u8::from_str_radix(text.get(2 * i..2 * i + 2)?, 16).ok()?;
-    }
-    Some(key)
+/// The key of a data folder from the text Dart keeps, 64 hexadecimal digits.
+fn key_of(text: &str) -> Result<[u8; 32], String> {
+    let mut key = [0; 32];
+    hex::decode_to_slice(text.trim(), &mut key).map_err(|_| "the key is not 64 hexadecimal digits")?;
+    Ok(key)
 }
 
 /// A space, as the list shows it.
@@ -532,12 +524,12 @@ impl Archive {
     /// Opens – or makes – the data folder `folder` with its key (64 hexadecimal digits), none for a new folder.
     pub fn open(folder: String, key: Option<String>) -> Result<Archive, String> {
         let handed = match key.as_deref() {
-            Some(text) => Some(unhex(text).ok_or("the key is not 64 hexadecimal digits")?),
+            Some(text) => Some(key_of(text)?),
             None => None,
         };
         let keys = HandedKey(Mutex::new(handed));
         let workspace = Workspace::open(Path::new(&folder), &keys).map_err(|e| e.to_string())?;
-        let key = keys.0.lock().expect("not poisoned").map(|k| hex(&k)).ok_or("no key")?;
+        let key = keys.0.lock().expect("not poisoned").map(hex::encode).ok_or("no key")?;
         let workspace = Arc::new(Mutex::new(workspace));
         let worker = Arc::new(Worker::start(workspace.clone(), Reader::text_layer()));
         let syncer = Syncer::start(workspace.clone(), Some(worker.clone()), SYNC_EVERY);

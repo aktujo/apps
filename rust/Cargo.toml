@@ -24,6 +24,8 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 aktujo-sdk = { version = "=0.5.0", default-features = false, features = ["scan"] }
 # kernoid's bridge, from git at the tag of the kernoid release whose Dart packages the app uses.
 kernoid_bridge = { git = "https://github.com/kernoid/kernoid", tag = "v0.10.0" }
+# kernoid's codecs, from crates.io like all its crates below the SDK: the key of the data folder as text.
+kernoid-codec = "0.10.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.157"
 # The runtime kernoid's bridge runs on: the archive waits for disks and relays on its blocking threads.

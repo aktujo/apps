@@ -5,6 +5,9 @@ import 'dart:typed_data';
 
 import 'package:file_selector/file_selector.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:kernoid_l10n/l10n/app_localizations.dart';
+import 'package:kernoid_shell/app/format.dart';
+import 'package:kernoid_shell/widgets/states.dart';
 import 'package:kernoid_ui/ui.dart';
 
 import '../archive.dart';
@@ -65,7 +68,7 @@ class _ScanPageState extends State<ScanPage> {
   }
 
   void _failed(Object error) {
-    if (mounted) setState(() => _problem = DocumentsLocalizations.of(context).error(problemOf(error)));
+    if (mounted) setState(() => _problem = failureText(AppLocalizations.of(context), error));
   }
 
   /// The corners a page is cut along: its own, if the sheet is to be found.
@@ -245,7 +248,11 @@ class _ScanPageState extends State<ScanPage> {
             onChanged: (value) => setState(() => _trim = value),
             onChangeEnd: _render,
           ),
-          if (_pages.isEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Muted(l.noPages)),
+          if (_pages.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 24),
+              child: EmptyView(l.noPages, icon: KIcons.image),
+            ),
           for (final (i, page) in _pages.indexed) _page(l, i, page),
           const SizedBox(height: 16),
           KTextField(key: const ValueKey('scan-title'), controller: _title, label: l.docTitle, hint: l.scan),
@@ -291,7 +298,12 @@ class _ScanPageState extends State<ScanPage> {
               items: () => [
                 KMenuItem(value: 'up', label: l.moveUp, enabled: i > 0),
                 KMenuItem(value: 'down', label: l.moveDown, enabled: i < _pages.length - 1),
-                KMenuItem(value: 'remove', label: l.remove, icon: KIcons.trash2, danger: true),
+                KMenuItem(
+                  value: 'remove',
+                  label: AppLocalizations.of(context).remove,
+                  icon: KIcons.trash2,
+                  danger: true,
+                ),
               ],
               onSelected: (chosen) => switch (chosen) {
                 'up' => _move(i, -1),

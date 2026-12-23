@@ -2,6 +2,9 @@
 import 'dart:async';
 
 import 'package:file_selector/file_selector.dart';
+import 'package:kernoid_l10n/l10n/app_localizations.dart';
+import 'package:kernoid_shell/app/format.dart';
+import 'package:kernoid_shell/widgets/states.dart';
 import 'package:kernoid_ui/ui.dart';
 
 import '../archive.dart';
@@ -42,12 +45,14 @@ class _DocumentsPageState extends State<DocumentsPage> {
   String? _folder;
   List<DocumentItem>? _documents;
   final _words = TextEditingController();
+  String _typedLast = '';
   bool _bin = false;
 
   /// Whether the words are more than the search takes.
   bool _tooMuch = false;
-  String? _message;
-  bool _failed = false;
+
+  /// Why the archive could not be read; what a person did and what came of it is a note of the kit's.
+  Object? _failure;
   Timer? _searching;
   Timer? _refresh;
 
@@ -61,6 +66,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
   @override
   void initState() {
     super.initState();
+    _words.addListener(_typed);
     _load();
     // What is read or synchronised in the background shows as it is done.
     _refresh = Timer.periodic(const Duration(seconds: 3), (_) {
@@ -87,23 +93,40 @@ class _DocumentsPageState extends State<DocumentsPage> {
     super.dispose();
   }
 
-  void _tell(String message, {bool failed = false}) {
-    if (!mounted) return;
-    setState(() {
-      _message = message;
-      _failed = failed;
-    });
-  }
-
+  /// Does what a person chose; what goes wrong is said.
   Future<void> _run(Future<void> Function() action) async {
     try {
       await action();
     } catch (error) {
-      if (mounted) _tell(DocumentsLocalizations.of(context).error(problemOf(error)), failed: true);
+      if (mounted) KToast.show(context, failureText(AppLocalizations.of(context), error));
     }
   }
 
-  Future<void> _load() => _run(() async {
+  /// Reads from the archive – by itself too, every few seconds: what goes wrong stands on the page until it goes well.
+  Future<void> _read(Future<void> Function() action) async {
+    try {
+      await action();
+      if (mounted && _failure != null) setState(() => _failure = null);
+    } catch (error) {
+      if (mounted) setState(() => _failure = error);
+    }
+  }
+
+  /// Searches as one types, after a pause.
+  void _typed() {
+    // The controller tells of a moved cursor too.
+    if (_words.text == _typedLast) return;
+    _typedLast = _words.text;
+    _searching?.cancel();
+    _searching = Timer(const Duration(milliseconds: 250), _loadDocuments);
+  }
+
+  void _searchNow() {
+    _searching?.cancel();
+    _loadDocuments();
+  }
+
+  Future<void> _load() => _read(() async {
     final spaces = await _archive.spaces();
     if (!mounted) return;
     setState(() {
@@ -113,10 +136,12 @@ class _DocumentsPageState extends State<DocumentsPage> {
         _folder = null;
       }
     });
-    await _loadDocuments();
+    await _readDocuments();
   });
 
-  Future<void> _loadDocuments() => _run(() async {
+  Future<void> _loadDocuments() => _read(_readDocuments);
+
+  Future<void> _readDocuments() async {
     final space = _space;
     if (space == null) return;
     final asked = ++_asked;
@@ -126,7 +151,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
     try {
       documents = await _archive.documents(space: space, words: _words.text, folder: folder, bin: _bin);
     } catch (error) {
-      if (!problemOf(error).startsWith('search:')) rethrow;
+      if (!errorText(error).startsWith('search:')) rethrow;
     }
     if (!mounted || asked != _asked) return;
     setState(() {
@@ -136,14 +161,13 @@ class _DocumentsPageState extends State<DocumentsPage> {
       // While the words cannot be searched for, the list stays as it was.
       if (documents != null) _documents = documents;
     });
-  });
+  }
 
   void _choose(String space, [String? folder]) {
     setState(() {
       if (space != _space) _documents = null;
       _space = space;
       _folder = folder;
-      _message = null;
     });
     _loadDocuments();
   }
@@ -166,22 +190,20 @@ class _DocumentsPageState extends State<DocumentsPage> {
     if (space == null || !mounted) return;
     _space = space;
     _folder = null;
-    _tell(DocumentsLocalizations.of(context).joining);
+    KToast.show(context, DocumentsLocalizations.of(context).joining, duration: const Duration(seconds: 8));
     await _load();
   }
 
   Future<void> _import() => _run(() async {
     final result = await importSpace(context, _archive, pickZip: widget.pickZip);
     if (result == null) return;
-    _space = result.$1;
+    _space = result;
     _folder = null;
-    _tell(result.$2);
     await _load();
   });
 
   Future<void> _export() => _run(() async {
-    final note = await exportSpace(context, _archive, _space!, saveTo: widget.saveTo);
-    if (note != null) _tell(note);
+    await exportSpace(context, _archive, _space!, saveTo: widget.saveTo);
   });
 
   Future<List<String>> _pick() async {
@@ -200,7 +222,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
     final paths = await (widget.pickFiles ?? _pick)();
     if (paths.isEmpty) return;
     final added = await _archive.addFiles(space: space, paths: paths);
-    if (mounted) _tell(DocumentsLocalizations.of(context).docAdded(added));
+    if (mounted) KToast.show(context, DocumentsLocalizations.of(context).docAdded(added));
     await _load();
   });
 
@@ -241,7 +263,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
         title: l.folderRename,
         label: l.folderName,
         initial: folder.name,
-        confirm: l.save,
+        confirm: AppLocalizations.of(context).save,
       );
       if (name == null) return;
       await _run(() => _archive.renameFolder(space: space, folder: folder.id, name: name));
@@ -320,7 +342,11 @@ class _DocumentsPageState extends State<DocumentsPage> {
 
   @override
   Widget build(BuildContext context) {
-    if (_spaces == null) return const KScaffold(body: KLoading());
+    if (_spaces == null) {
+      return KScaffold(
+        body: _failure == null ? const KLoading() : ErrorView(error: _failure!, onRetry: _load),
+      );
+    }
     return LayoutBuilder(builder: (context, room) => _page(context, room.maxWidth >= _wide));
   }
 
@@ -330,7 +356,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
     final space = _chosen;
     if (space == null) {
       return KScaffold(
-        body: _FirstSpace(message: _message, failed: _failed, onFound: _foundSpace, onJoin: _join, onImport: _import),
+        body: _FirstSpace(onFound: _foundSpace, onJoin: _join, onImport: _import),
       );
     }
     final folder = _folders.where((f) => f.id == _folder).firstOrNull;
@@ -373,25 +399,16 @@ class _DocumentsPageState extends State<DocumentsPage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
-            child: KTextField(
-              key: const ValueKey('search'),
-              controller: _words,
-              icon: KIcons.search,
-              hint: _bin ? '${l.search} · ${l.bin}' : l.searchPlaceholder,
-              error: _tooMuch ? l.searchTooMuch : null,
-              textInputAction: TextInputAction.search,
-              onChanged: (_) {
-                _searching?.cancel();
-                _searching = Timer(const Duration(milliseconds: 250), _loadDocuments);
-              },
-            ),
+          KSearchField(
+            fieldKey: const ValueKey('search'),
+            controller: _words,
+            hint: _bin ? '${l.search} · ${l.bin}' : l.searchPlaceholder,
+            onSubmitted: (_) => _searchNow(),
           ),
-          if (_message != null)
+          if (_tooMuch || _failure != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: _failed ? Problem(_message!) : Muted(_message!),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Problem(_tooMuch ? l.searchTooMuch : failureText(AppLocalizations.of(context), _failure!)),
             ),
           Expanded(child: _list(l)),
         ],
@@ -418,7 +435,9 @@ class _DocumentsPageState extends State<DocumentsPage> {
     if (documents == null) return const KLoading();
     if (documents.isEmpty) {
       final all = _words.text.trim().isEmpty && !_bin && _folder == null;
-      return Center(child: Muted(all ? l.noDocuments : l.nothingFound));
+      return all
+          ? EmptyView(l.noDocuments, icon: KIcons.archive)
+          : EmptyView(AppLocalizations.of(context).nothingFound, icon: KIcons.search);
     }
     return ListView.builder(
       // Room for the buttons that float above the last row.
@@ -432,16 +451,8 @@ class _DocumentsPageState extends State<DocumentsPage> {
 
 /// What stands where there is no space yet.
 class _FirstSpace extends StatelessWidget {
-  const _FirstSpace({
-    required this.message,
-    required this.failed,
-    required this.onFound,
-    required this.onJoin,
-    required this.onImport,
-  });
+  const _FirstSpace({required this.onFound, required this.onJoin, required this.onImport});
 
-  final String? message;
-  final bool failed;
   final VoidCallback onFound;
   final VoidCallback onJoin;
   final VoidCallback onImport;
@@ -462,7 +473,6 @@ class _FirstSpace extends StatelessWidget {
               Text(l.tagline, style: KText.title(k), textAlign: TextAlign.center),
               const SizedBox(height: 16),
               Text(l.firstSpace, style: KText.body(k), textAlign: TextAlign.center),
-              if (message != null) failed ? Problem(message!) : Muted(message!),
               const SizedBox(height: 20),
               KButton(label: l.spaceNew, tone: KTone.primary, expand: true, onPressed: onFound),
               const SizedBox(height: 8),

@@ -171,6 +171,7 @@ dependencies = [
  "aktujo-locales",
  "aktujo-sdk",
  "image",
+ "kernoid-codec",
  "kernoid_bridge",
  "serde",
  "serde_json",
@@ -2136,12 +2137,10 @@ dependencies = [
  "kernoid-pim",
  "kernoid-spaces",
  "rusqlite",
- "security-framework",
  "serde",
  "serde_json",
  "tokio",
  "url",
- "windows-sys 0.61.2",
 ]
 
 [[package]]
@@ -2181,12 +2180,14 @@ dependencies = [
  "ml-kem",
  "pgp",
  "rand 0.8.8",
+ "security-framework",
  "serde",
  "serde_json",
  "sha1",
  "sha2 0.11.3",
  "sha3",
  "thiserror",
+ "windows-sys 0.61.2",
  "x25519-dalek 3.0.0",
  "zeroize",
 ]
