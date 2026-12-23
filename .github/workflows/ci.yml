@@ -1,7 +1,8 @@
 # SPDX-License-Identifier: MIT
-# The app on all five platforms at once (aktujo/aktujo, docs/rfc/0006-apps-and-sdk.md): the Rust side tested and its
-# dependencies checked; the bindings and translations generated and compared; format, analysis and tests of Dart; a
-# build for macOS, iOS (simulator), Linux, Android and Windows. aktujo's SDK comes from crates.io. Flutter comes from
+# The app on all five platforms at once (aktujo/aktujo, docs/rfc/0012-on-kernoid.md): the Rust side tested – with a
+# relay beside it (tools/test-relay) – and its dependencies checked; the translations generated and compared; format,
+# analysis and tests of Dart; a build for macOS, iOS (simulator), Linux, Android and Windows. aktujo's SDK comes from
+# crates.io, kernoid's app kit from git at a release's tag. Flutter comes from
 # its repository at the version named here, Rust from rust/rust-toolchain.toml. The licence check (REUSE) and the
 # sign-off (DCO) come from falkoss/starterpack, pinned by commit; actions are pinned by commit, with the version as a
 # comment.
@@ -18,8 +19,6 @@ permissions:
 
 env:
   FLUTTER_VERSION: 3.47.8
-  FRB_VERSION: 2.13.0
-  CARGO_EXPAND_VERSION: 1.0.127
 
 jobs:
   rust:
@@ -35,10 +34,14 @@ jobs:
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
         with:
-          workspaces: apps/rust
+          workspaces: |
+            apps/rust
+            apps/tools/test-relay
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
-      - run: cargo test --locked
+      - run: ../scripts/test-relay.sh cargo test --locked
+      - run: cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings
+        working-directory: apps/tools/test-relay
 
   deps:
     runs-on: ubuntu-latest
@@ -70,16 +73,15 @@ jobs:
         with:
           workspaces: apps/rust
       - run: flutter pub get --enforce-lockfile
-      - name: Bindings (flutter_rust_bridge) and translations up to date
+      - name: Translations up to date
         run: |
-          cargo install --locked "flutter_rust_bridge_codegen@$FRB_VERSION" "cargo-expand@$CARGO_EXPAND_VERSION"
-          flutter_rust_bridge_codegen generate
-          (cd rust && cargo fmt)
           python3 scripts/l10n.py
-          flutter gen-l10n
-          git diff --exit-code lib/src/rust rust/src/frb_generated.rs lib/l10n
-      - run: dart format --output=none --set-exit-if-changed lib integration_test
+          (cd packages/aktujo_documents && flutter gen-l10n)
+          git diff --exit-code packages/aktujo_documents/lib/src/l10n
+      - run: dart format --output=none --set-exit-if-changed lib integration_test test packages
       - run: flutter analyze
+      - run: flutter test
+        working-directory: apps/packages/aktujo_documents
       - run: flutter build macos --debug
       - run: flutter build ios --simulator --debug
 
@@ -105,9 +107,9 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           # Git Bash on Windows runs the batch file, not the shell script.
           if [[ "$RUNNER_OS" == Windows ]]; then echo "FLUTTER=flutter.bat" >> "$GITHUB_ENV"; else echo "FLUTTER=flutter" >> "$GITHUB_ENV"; fi
-      - name: Libraries for Linux – GTK and the Secret Service
+      - name: Libraries for Linux – GTK, and WebKitGTK for the shell's sign-in
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libsecret-1-dev
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
       # OpenSSL (vendored, for SQLCipher) is configured with Perl: on Windows the native Strawberry Perl, not Git's.
       - if: runner.os == 'Windows'
         run: echo "OPENSSL_SRC_PERL=C:/Strawberry/perl/bin/perl.exe" >> "$GITHUB_ENV"

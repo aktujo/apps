@@ -1,0 +1,53 @@
+# SPDX-License-Identifier: MIT
+# aktujo's documents as a feature of an app on kernoid's shell (KPR 0008, 19; aktujo/aktujo, docs/rfc/0012-on-kernoid.md):
+# MIT, so that other apps on kernoid can take it too. It calls the program `aktujo` in the app's native library, which
+# the app brings (rust/ and rust_builder/ here). kernoid's kit comes from git at a release's tag, the same as in
+# the app's pubspec.yaml; the kit's packages refer to each other by path, so the app overrides them all at once.
+name: aktujo_documents
+description: "Documents in an app on kernoid: files and scans, kinds and catalogs, search, export, sync"
+version: 0.5.0
+publish_to: 'none'
+repository: https://github.com/aktujo/apps
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.47.8"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  file_selector: 1.1.0
+  image_picker: 1.2.4
+  intl: any
+  kernoid_bridge:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.10.0
+      path: kit/flutter/kernoid_bridge
+  kernoid_l10n:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.10.0
+      path: kit/flutter/kernoid_l10n
+  kernoid_shell:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.10.0
+      path: kit/flutter/kernoid_shell
+  kernoid_ui:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.10.0
+      path: kit/flutter/kernoid_ui
+  path_provider: 2.1.6
+  share_plus: 13.3.1
+
+dev_dependencies:
+  flutter_lints: 6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  generate: true

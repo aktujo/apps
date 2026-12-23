@@ -5,6 +5,15 @@ all-features = true
 
 [advisories]
 unmaintained = "workspace"
+# All four come with rpgp 0.21, which kernoid_bridge brings for encrypted mail (kernoid-crypt's `openpgp`); kernoid's own
+# app ignores the same ones for the same reasons (kernoid/kernoid, kit/flutter/kernoid_bridge/rust/deny.toml). aktujo's
+# spaces and documents use none of it. Look at them again with every version of kernoid.
+ignore = [
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek 4.1.3 has the AVX-512 backend only on nightly; this builds with stable" },
+    { id = "RUSTSEC-2026-0387", reason = "no secret key is on a curve crypto-bigint 0.5 computes" },
+    { id = "RUSTSEC-2025-0144", reason = "ml-dsa 0.0.4 signs only the user's own messages on their machine, never on request" },
+    { id = "RUSTSEC-2023-0071", reason = "no secret RSA key is ever used; only public RSA operations" },
+]
 
 [licenses]
 confidence-threshold = 0.93
@@ -25,4 +34,5 @@ allow-wildcard-paths = true
 unknown-registry = "deny"
 unknown-git = "deny"
 allow-registry = ["https://github.com/rust-lang/crates.io-index"]
-allow-git = []
+# kernoid_bridge, of kernoid's app kit (MIT), from its repository at a release's tag.
+allow-git = ["https://github.com/kernoid/kernoid"]

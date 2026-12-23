@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# Writes the app's translations, lib/l10n/app_<language>.arb, from two sources: the texts aktujo's web app and
-# terminal interface share (the crate aktujo-locales, in the version rust/Cargo.lock holds) and the app's own
-# (l10n/app_<language>.arb). A shared key becomes a Dart name (`space.new` → `spaceNew`, `doc.added` → `docAdded`);
+# Writes the translations of packages/aktujo_documents, lib/src/l10n/documents_<language>.arb, from two sources: the
+# texts aktujo's web app and terminal interface share (the crate aktujo-locales, in the version rust/Cargo.lock holds)
+# and the package's own (l10n/documents_<language>.arb). A shared key becomes a Dart name (`space.new` → `spaceNew`,
+# `doc.added` → `docAdded`);
 # what is filled in (`{n}`) becomes a placeholder. The terminal interface's texts (`tui.`) are left out. An own key that
-# is a shared one too is an error – rename it. Then `flutter gen-l10n`. With --check, it only compares (CI).
+# is a shared one too is an error – rename it. Then `flutter gen-l10n` in the package. With --check, it only compares
+# (CI).
 #   scripts/l10n.py [--check]
 import json
 import re
@@ -13,6 +15,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+PACKAGE = ROOT / "packages/aktujo_documents"
 LANGUAGES = ["en", "de"]
 
 
@@ -46,7 +49,7 @@ def arb(language, shared, own):
         if key == "@@locale":
             continue
         if key in out:
-            sys.exit(f"l10n/app_{language}.arb: {key} is a shared text of aktujo-locales too – rename it")
+            sys.exit(f"l10n/documents_{language}.arb: {key} is a shared text of aktujo-locales too – rename it")
         out[key] = value
     return json.dumps(out, indent=2, ensure_ascii=False) + "\n"
 
@@ -56,8 +59,8 @@ def main():
     stale = []
     for language in LANGUAGES:
         shared = json.loads((folder / f"{language}.json").read_text(encoding="utf-8"))
-        own = json.loads((ROOT / f"l10n/app_{language}.arb").read_text(encoding="utf-8"))
-        target = ROOT / f"lib/l10n/app_{language}.arb"
+        own = json.loads((PACKAGE / f"l10n/documents_{language}.arb").read_text(encoding="utf-8"))
+        target = PACKAGE / f"lib/src/l10n/documents_{language}.arb"
         text = arb(language, shared, own)
         if target.exists() and target.read_text(encoding="utf-8") == text:
             continue

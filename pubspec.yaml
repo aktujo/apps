@@ -1,6 +1,9 @@
 # SPDX-License-Identifier: MIT
-# aktujo's app (spike, kernoid RFC 0011, 4): kernoid's shell with aktujo's archive as a feature that works on the
-# device; kernoid's kit from git at a release's tag. The one native library is rust/ (aktujo_bridge on kernoid_bridge), built by cargokit through rust_builder/.
+# aktujo's app for macOS, iOS, Linux, Android and Windows: kernoid's shell with aktujo's documents as a feature that
+# works on the device (packages/aktujo_documents; aktujo/aktujo, docs/rfc/0012-on-kernoid.md). Dependencies are exact
+# and at least two weeks old when taken – but for kernoid's kit, from git at a release's tag. The app's one native
+# library is rust/, built by cargokit through the plugin in rust_builder/.
+# OPEN: kernoid 0.10.0 is not released yet; until then this builds only against a checkout (README.md, Development).
 name: aktujo
 description: "aktujo on desktops and phones: scan, file, find – your documents, kept safe."
 publish_to: 'none'
@@ -8,42 +11,70 @@ version: 0.5.0+1
 
 environment:
   sdk: ^3.14.0
+  flutter: ">=3.47.8"
 
 dependencies:
   aktujo_bridge:
     path: rust_builder
+  aktujo_documents:
+    path: packages/aktujo_documents
   flutter:
     sdk: flutter
-  flutter_secure_storage: 11.2.0
-  kernoid_bridge:
-    git:
-      url: https://github.com/kernoid/kernoid
-      ref: v0.8.4
-      path: kit/flutter/kernoid_bridge
-  kernoid_l10n:
-    git:
-      url: https://github.com/kernoid/kernoid
-      ref: v0.8.4
-      path: kit/flutter/kernoid_l10n
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.4
+      ref: v0.10.0
       path: kit/flutter/kernoid_shell
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.8.4
+      ref: v0.10.0
       path: kit/flutter/kernoid_ui
-  lucide_icons_flutter: 4.0.0
-  path_provider: 2.1.6
 
 dev_dependencies:
   flutter_lints: 6.0.0
-  integration_test:
-    sdk: flutter
   flutter_test:
     sdk: flutter
+  integration_test:
+    sdk: flutter
+  # The integration tests start pages without the shell, and open the native library themselves without a window.
+  flutter_rust_bridge: any
+  kernoid_bridge: any
+  kernoid_l10n: any
+
+# The kit's packages refer to each other by path: all of them are named here, from the same release. Below them the
+# platform parts of plugins, set back to their newest versions at least two weeks old (CLAUDE.md, Rules).
+dependency_overrides:
+  kernoid_bridge:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.10.0
+      path: kit/flutter/kernoid_bridge
+  kernoid_l10n:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.10.0
+      path: kit/flutter/kernoid_l10n
+  kernoid_shell:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.10.0
+      path: kit/flutter/kernoid_shell
+  kernoid_ui:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.10.0
+      path: kit/flutter/kernoid_ui
+  file_selector_ios: 0.5.3+6
+  file_selector_macos: 0.9.5+1
+  image_picker_ios: 0.8.13+13
 
 flutter:
   uses-material-design: false
+  # The word mark and small headings in Space Mono, as aktujo/brand has them (assets/fonts, OFL-1.1); the interface's
+  # text comes with kernoid_ui.
+  fonts:
+    - family: Space Mono
+      fonts:
+        - asset: assets/fonts/SpaceMono-Bold.ttf
+          weight: 700

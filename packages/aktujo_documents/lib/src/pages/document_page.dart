@@ -1,0 +1,235 @@
+// SPDX-License-Identifier: MIT
+import 'package:kernoid_ui/ui.dart';
+
+import '../archive.dart';
+import '../l10n/documents_localizations.dart';
+import '../ui/dialogs.dart';
+import '../ui/parts.dart';
+
+/// A document: its title, folders, kind, fields, versions and the text read from it; into the bin and out again.
+class DocumentPage extends StatefulWidget {
+  const DocumentPage({super.key, required this.archive, required this.space, required this.document});
+
+  final Archive archive;
+  final String space;
+  final String document;
+
+  @override
+  State<DocumentPage> createState() => _DocumentPageState();
+}
+
+class _DocumentPageState extends State<DocumentPage> {
+  DocumentDetail? _detail;
+  List<KindItem> _kinds = [];
+  String? _problem;
+  final _folder = TextEditingController();
+
+  Archive get _archive => widget.archive;
+
+  @override
+  void initState() {
+    super.initState();
+    _run(() async {});
+  }
+
+  @override
+  void dispose() {
+    _folder.dispose();
+    super.dispose();
+  }
+
+  /// Does something and shows the document as it is after it.
+  Future<void> _run(Future<void> Function() action) async {
+    try {
+      await action();
+      final detail = await _archive.document(space: widget.space, document: widget.document);
+      final kinds = await _archive.kinds(space: widget.space);
+      if (!mounted) return;
+      setState(() {
+        _detail = detail;
+        _kinds = kinds;
+        _problem = null;
+      });
+    } catch (error) {
+      if (mounted) setState(() => _problem = DocumentsLocalizations.of(context).error(problemOf(error)));
+    }
+  }
+
+  Future<void> _editField(FieldItem field) async {
+    final l = DocumentsLocalizations.of(context);
+    final text = await askLine(
+      context,
+      title: field.name,
+      label: typeLabel(l, field.fieldType),
+      initial: field.value.isEmpty ? (field.suggested ?? '') : field.value,
+      hint: typeHint(l, field.fieldType),
+      action: l.save,
+    );
+    if (text == null) return;
+    await _run(() => _archive.setField(space: widget.space, document: widget.document, key: field.key, text: text));
+  }
+
+  Future<void> _rename(String title) async {
+    final l = DocumentsLocalizations.of(context);
+    final text = await askText(context, title: l.docTitle, initial: title, confirm: l.save);
+    if (text == null) return;
+    await _run(() => _archive.setTitle(space: widget.space, document: widget.document, title: text));
+  }
+
+  void _file(String folder) {
+    _folder.clear();
+    if (folder.trim().isEmpty) return;
+    _run(() => _archive.file(space: widget.space, document: widget.document, folder: folder.trim()));
+  }
+
+  String _kindName(String id) => _kinds.where((k) => k.id == id).map((k) => k.name).firstOrNull ?? id;
+
+  @override
+  Widget build(BuildContext context) {
+    final l = DocumentsLocalizations.of(context);
+    final detail = _detail;
+    if (detail == null) {
+      return KScaffold(
+        topBar: const KTopBar(),
+        body: _problem == null ? const KLoading() : Center(child: Problem(_problem!)),
+      );
+    }
+    final item = detail.item;
+    return KScaffold(
+      topBar: KTopBar(
+        title: item.title,
+        actions: [
+          KIconButton(icon: KIcons.pencil, tooltip: l.docTitle, onPressed: () => _rename(item.title)),
+          KIconButton(
+            icon: item.trashed ? KIcons.undo2 : KIcons.trash2,
+            tooltip: item.trashed ? l.fromBin : l.toBin,
+            onPressed: () =>
+                _run(() => _archive.setTrashed(space: widget.space, document: widget.document, trashed: !item.trashed)),
+          ),
+        ],
+      ),
+      body: PageList(
+        children: [
+          Muted([item.date, ?item.kind].join(' · ')),
+          if (_problem != null) Problem(_problem!),
+          const SizedBox(height: 12),
+          KSection(
+            title: l.docFolders,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (item.folders.isNotEmpty) ...[
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final folder in item.folders)
+                        KChip(
+                          label: folder.name,
+                          icon: KIcons.folder,
+                          tooltip: l.docUnfile(folder.name),
+                          onDeleted: () => _run(
+                            () => _archive.unfile(space: widget.space, document: widget.document, folder: folder.id),
+                          ),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                ],
+                KTextField(
+                  key: const ValueKey('file-into'),
+                  controller: _folder,
+                  icon: KIcons.folderPlus,
+                  hint: l.docFileInto,
+                  onSubmitted: _file,
+                ),
+              ],
+            ),
+          ),
+          KSection(
+            title: l.docKind,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                KSelect<String>(
+                  key: const ValueKey('kind'),
+                  // The menu gives nothing back for a choice without a value: no kind is the empty one.
+                  value: _kinds.any((k) => k.id == detail.kindId) ? detail.kindId : '',
+                  options: [('', l.docNoKind), for (final kind in _kinds) (kind.id, kind.name)],
+                  onChanged: (kind) => _run(
+                    () => _archive.setKind(
+                      space: widget.space,
+                      document: widget.document,
+                      kind: kind.isEmpty ? null : kind,
+                    ),
+                  ),
+                ),
+                if (detail.kindSuggested != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Muted(l.suggestedKind(_kindName(detail.kindSuggested!))),
+                  ),
+                if (detail.kindSuggested != null || detail.fields.any((f) => f.suggested != null))
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: KButton(
+                        label: l.confirmSuggestions,
+                        icon: KIcons.check,
+                        onPressed: () =>
+                            _run(() => _archive.confirmSuggestions(space: widget.space, document: widget.document)),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          if (detail.fields.isNotEmpty)
+            KSection(
+              title: l.docFields,
+              child: Column(
+                children: [
+                  for (final field in detail.fields)
+                    KListRow(
+                      key: ValueKey('field-${field.key}'),
+                      dense: true,
+                      title: Text(field.name),
+                      subtitle: Text(
+                        [
+                          field.value.isEmpty ? l.noValue : field.value,
+                          if (field.suggested != null) '${field.suggested} (${l.docSuggested})',
+                        ].join(' · '),
+                      ),
+                      trailing: Icon(KIcons.pencil, size: 15, color: context.k.muted),
+                      onTap: () => _editField(field),
+                    ),
+                ],
+              ),
+            ),
+          KSection(
+            title: l.docVersions,
+            child: Column(
+              children: [
+                for (final version in detail.versions)
+                  KListRow(
+                    dense: true,
+                    leading: Muted('v${version.number}'),
+                    title: Text(version.name),
+                    subtitle: Text('${version.mediaType} · ${(version.size / 1024).ceil()} KiB'),
+                  ),
+              ],
+            ),
+          ),
+          KSection(
+            title: l.text,
+            child: KSelectable.text(
+              detail.text.isEmpty ? l.noText : detail.text,
+              style: KText.body(context.k).copyWith(fontSize: 14),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

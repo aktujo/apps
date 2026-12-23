@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
-# Lists the crates in Cargo.lock published less than two weeks ago (but for SECURITY_FIXES), from crates.io's API – once a second, as its
-# crawler policy asks. Exit status 1 if there is one. With --fix, each is set back to its newest version old enough
+# Lists the crates in Cargo.lock published less than two weeks ago (but for SECURITY_FIXES), from crates.io's API –
+# once a second, as its crawler policy asks. Exit status 1 if there is one. With --fix, each is set back to its newest version old enough
 # (`cargo update -p <crate>@<version> --precise <older>`), and the lock file is checked again. Run it after changing
 # Cargo.lock; CI does not (it needs the network and minutes).
 #   scripts/check-age.py [--fix] [--dir=<workspace>] [days]
@@ -20,7 +20,7 @@ ROOT = next(
     Path(__file__).resolve().parent.parent / "rust",
 )
 # The exceptions to the two weeks: the smallest version that fixes a RustSec advisory, with the advisory's id – and
-# aktujo's own crates, released together with the apps (OWN).
+# aktujo's own crates, released together with the apps (OWN), and kernoid's (OWN_PREFIX).
 SECURITY_FIXES = {
     ("rustls-webpki", "0.103.16"): "RUSTSEC-2026-0382",
     ("serde_json", "1.0.157"): "RUSTSEC-2026-0650",  # also RUSTSEC-2026-0649 and -0659
@@ -32,7 +32,9 @@ SECURITY_FIXES = {
     ("rusqlite", "0.42.0"): "RUSTSEC-2026-0459",
     ("sqlite-wasm-rs", "0.6.3"): "RUSTSEC-2026-0459",
 }
-OWN = {"aktujo-base", "aktujo-blob", "aktujo-core", "aktujo-crypt", "aktujo-doc", "aktujo-extract", "aktujo-locales", "aktujo-log", "aktujo-relay", "aktujo-rules", "aktujo-scan", "aktujo-sdk", "aktujo-store", "aktujo-sync"}
+OWN = {"aktujo-core", "aktujo-doc", "aktujo-extract", "aktujo-locales", "aktujo-rules", "aktujo-scan", "aktujo-sdk"}
+# kernoid's crates, of the same family (aktujo/aktujo, docs/rfc/0012-on-kernoid.md).
+OWN_PREFIX = "kernoid-"
 HEADERS = {"User-Agent": "aktujo-apps check-age (https://github.com/aktujo/apps)"}
 
 
@@ -53,7 +55,7 @@ def young(limit):
         if not package.get("source", "").startswith("registry+"):
             continue
         name, version = package["name"], package["version"]
-        if (name, version) in SECURITY_FIXES or name in OWN:
+        if (name, version) in SECURITY_FIXES or name in OWN or name.startswith(OWN_PREFIX):
             continue
         published = date(get(f"https://crates.io/api/v1/crates/{name}/{version}")["version"]["created_at"])
         if published > limit:

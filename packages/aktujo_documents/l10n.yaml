@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MIT
+# The texts of this package: lib/src/l10n/documents_*.arb is written by scripts/l10n.py, never by hand.
+arb-dir: lib/src/l10n
+template-arb-file: documents_en.arb
+output-localization-file: documents_localizations.dart
+output-class: DocumentsLocalizations
+output-dir: lib/src/l10n
+nullable-getter: false

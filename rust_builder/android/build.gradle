@@ -1,6 +1,6 @@
 // The Android Gradle Plugin builds the native code with the Android NDK.
 
-group 'com.flutter_rust_bridge.aktujo_bridge'
+group 'dev.aktujo.aktujo_bridge'
 version '1.0'
 
 buildscript {
@@ -26,7 +26,7 @@ apply plugin: 'com.android.library'
 
 android {
     if (project.android.hasProperty("namespace")) {
-        namespace 'com.flutter_rust_bridge.aktujo_bridge'
+        namespace 'dev.aktujo.aktujo_bridge'
     }
 
     // Bumping the plugin compileSdkVersion requires all clients of this plugin
@@ -45,7 +45,8 @@ android {
     }
 
     defaultConfig {
-        minSdkVersion 19
+        // The Android Keystore's KeyGenParameterSpec (KeyStorePlugin) needs API 23.
+        minSdkVersion 23
     }
 }
 

@@ -3,45 +3,59 @@
 **aktujo for desktop and mobile – scan, file, find.** A [falkOSS](https://falkoss.org) project.
 
 The apps of [aktujo](https://github.com/aktujo/aktujo): a person's archive on their devices – documents with their
-versions, labels, kinds and fields, search and the bin – end-to-end encrypted, later scanned with the camera and kept
-in step between devices. One Flutter app for macOS, iOS, Linux, Android and Windows, built on aktujo's SDK
-(`aktujo-sdk`, MIT), which the program aktujo uses as well. The design is
-[RFC 0006](https://github.com/aktujo/aktujo/blob/main/docs/rfc/0006-apps-and-sdk.md).
+versions, folders, kinds and fields, search and the bin – end-to-end encrypted and kept in step between devices. One
+Flutter app for macOS, iOS, Linux, Android and Windows, built on aktujo's SDK (`aktujo-sdk`, MIT), which the program
+aktujo uses as well, and on [kernoid's app kit](https://github.com/kernoid/kernoid/tree/main/kit/flutter): its shell,
+its design system and its key store. The design is
+[RFC 0012](https://github.com/aktujo/aktujo/blob/main/docs/rfc/0012-on-kernoid.md).
 
-aktujo is at its beginning: the apps keep an archive on the device – its spaces and documents – and sync and share
-spaces through a relay you run yourself (`aktujo relay`): invitations with rights, joining, members, the recovery code.
-Kinds of documents are the space's own – made in the app, imported from a file or taken from a catalog of templates
-(the official one, [aktujo/catalog](https://github.com/aktujo/catalog), and others) – with their fields, confirmed
-or suggested. Paper is scanned with the camera – or from images – into one PDF: turned, straightened, trimmed, grey or
-black and white (`aktujo-scan`); OPEN: finding the edges of a page and its perspective. A space is exported as a ZIP – saved on a computer,
-shared from a phone – and read back in as a new space. Their page will be
-[aktujo.app](https://aktujo.app); until then the website is [aktujo.org](https://aktujo.org).
+aktujo is at its beginning: the apps keep an archive on the device – its spaces, folders and documents – and sync and
+share spaces through a relay, a kernoid: invitations with what they allow, joining, members, the recovery code. Kinds of
+documents are the space's own – made in the app, imported from a file or taken from a catalog of templates (the official
+one, [aktujo/catalog](https://github.com/aktujo/catalog), and others) – with their fields, confirmed or suggested. Paper
+is scanned with the camera – or from images – into one PDF: the sheet found and its perspective corrected, turned,
+straightened, trimmed, grey or black and white (`aktujo-scan`). A space is exported as a ZIP – saved on a computer,
+shared from a phone – and read back in as a new space. Their page will be [aktujo.app](https://aktujo.app); until then
+the website is [aktujo.org](https://aktujo.org).
+
+An archive of an app up to 0.2 is not read: the app makes a new one beside it and leaves the old folder alone.
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `lib/` | the app in Dart: `main.dart`, `app/` (opening the archive, its key in the system's secure storage), `pages/`, `ui/theme.dart` (aktujo's colours and Space Mono), `l10n/` (English and German – generated) |
-| `l10n/` | the app's own texts, English and German; with the shared ones of `aktujo-locales`, `scripts/l10n.py` writes `lib/l10n/` |
-| `lib/src/rust/` | the bindings to the Rust side – generated |
-| `rust/` | the Rust side (`aktujo_bridge`): `src/api/` translates `aktujo-sdk` for Dart; a workspace of its own with exact, permissive dependencies |
-| `rust_builder/` | cargokit, which builds `rust/` for each platform |
+| `lib/` | the app: kernoid's shell with aktujo's documents (`main.dart`), in aktujo's look (`brand.dart`) |
+| `packages/aktujo_documents/` | the documents as a feature for any app on kernoid's shell: the archive in Dart, opening it, the pages, their texts in English and German |
+| `rust/` | the app's one native library (`aktujo_bridge`): kernoid's bridge and the program `aktujo` – `src/archive.rs` translates `aktujo-sdk`, `src/program.rs` answers in JSON; a workspace of its own with exact, permissive dependencies |
+| `rust_builder/` | cargokit, which builds `rust/` for each platform, and the key store for Android |
+| `tools/test-relay/` | a relay in memory for the tests – never part of the app (it is built from AGPL code) |
 | `integration_test/` | the app with its real Rust side, on a device |
 
-## Build and check
+## Development
 
-aktujo's SDK comes from crates.io, in the version of aktujo's release. You need Flutter, Rust (the version in `rust/rust-toolchain.toml`), and for the bindings
-`flutter_rust_bridge_codegen` 2.13.0.
+You need Flutter and Rust (the version in `rust/rust-toolchain.toml`). aktujo's SDK comes from crates.io, kernoid's kit
+from its repository at a release's tag.
+
+**OPEN:** kernoid 0.10.0 and aktujo's SDK on it are not released yet. Until then this builds only against checkouts of
+both: a `pubspec_overrides.yaml` here and in `packages/aktujo_documents/` that names the kit's four packages by path, and
+a `.cargo/config.toml` with `[patch]` entries for kernoid's and aktujo's crates (none of them tracked); the versions in
+`rust/Cargo.lock` and `tools/test-relay/Cargo.lock` are set again after the releases.
 
 ```sh
 flutter pub get
-flutter_rust_bridge_codegen generate          # after changing rust/src/api/
 flutter run -d macos                          # or ios, android, linux, windows
-(cd rust && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo test --locked && cargo deny check)
-dart format --output=none --set-exit-if-changed lib integration_test && flutter analyze
-flutter test integration_test -d macos
-# with a relay of your own as well (aktujo relay --data <folder> --listen 127.0.0.1:18072):
-flutter test integration_test -d macos --dart-define=AKTUJO_TEST_RELAY=http://127.0.0.1:18072
+scripts/l10n.py && (cd packages/aktujo_documents && flutter gen-l10n)    # after changing texts
+(cd rust && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo deny check)
+scripts/test-relay.sh cargo test --locked --manifest-path rust/Cargo.toml
+dart format --output=none --set-exit-if-changed lib integration_test test packages && flutter analyze
+(cd packages/aktujo_documents && flutter test)
+# The app on this machine, with a relay beside it for the test of synchronising (skipped without one):
+scripts/test-relay.sh sh -c 'flutter test integration_test -d macos --dart-define=AKTUJO_TEST_RELAY=$AKTUJO_TEST_RELAY'
+# The same tests without a window – on a locked screen macOS draws none, and the tests above wait for ever. The Rust
+# side is real, the app as it is built is not checked (on Linux the library ends in .so):
+cargo build --locked --manifest-path rust/Cargo.toml
+scripts/test-relay.sh sh -c 'flutter test test --dart-define=AKTUJO_TEST_RELAY=$AKTUJO_TEST_RELAY \
+  --dart-define=AKTUJO_LIBRARY=$PWD/rust/target/debug/libaktujo_bridge.dylib'
 ```
 
 ## Licence

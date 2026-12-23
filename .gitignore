@@ -49,3 +49,8 @@ app.*.map.json
 
 # Rust
 /rust/target/
+/tools/test-relay/target/
+
+# The packages: the lock file that counts is the app's
+/packages/*/build/
+/packages/*/pubspec.lock

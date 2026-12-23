@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
+import 'package:aktujo_documents/aktujo_documents.dart';
 import 'package:kernoid_shell/kernoid_shell.dart';
 
-import 'archive_feature.dart';
+import 'brand.dart';
 
-/// aktujo's app: kernoid's shell, its one native library aktujo's (rust/, kernoid RFC 0011, 4).
-Future<void> main() => runKernoidApp(features: const [ArchiveFeature()], library: 'aktujo_bridge');
+/// aktujo's app: kernoid's shell with aktujo's documents, in aktujo's look; its one native library is aktujo's (rust/).
+Future<void> main() => runKernoidApp(features: [DocumentsFeature()], library: 'aktujo_bridge', brand: aktujoBrand);
