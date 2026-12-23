@@ -839,12 +839,12 @@ impl Archive {
         let file = std::fs::File::create_new(&path).map_err(|e| format!("{path}: {e}"))?;
         let mut zip = Zip::new(std::io::BufWriter::new(file), &prefix);
         let exported = export(&self.workspace, &space, &mut zip);
-        let flushed = zip.into_inner().into_inner().map_err(|e| e.to_string());
+        let flushed = zip.into_inner().and_then(|out| out.into_inner().map_err(|e| e.into_error()));
         if exported.is_err() || flushed.is_err() {
             let _ = std::fs::remove_file(&path);
         }
         let exported = exported.map_err(|e| e.to_string())?;
-        flushed?;
+        flushed.map_err(|e| e.to_string())?;
         Ok(ExportItem { documents: exported.documents as u32, missing: exported.missing as u32 })
     }
 

@@ -85,6 +85,7 @@ dependencies = [
 name = "aktujo-core"
 version = "0.5.0"
 dependencies = [
+ "jiff",
  "kernoid-base",
  "kernoid-crypt",
  "serde",
@@ -146,17 +147,16 @@ dependencies = [
  "aktujo-extract",
  "aktujo-rules",
  "aktujo-scan",
- "crc32fast",
- "hex",
  "hkdf 0.13.0",
  "image",
+ "jiff",
  "kernoid-base",
  "kernoid-blob",
+ "kernoid-codec",
  "kernoid-crypt",
  "kernoid-http",
  "kernoid-search",
  "kernoid-spaces",
- "miniz_oxide 0.8.9",
  "serde",
  "serde_json",
  "sha2 0.11.3",
@@ -2147,6 +2147,7 @@ dependencies = [
 name = "kernoid-codec"
 version = "0.10.0"
 dependencies = [
+ "jiff",
  "thiserror",
 ]
 
