@@ -134,7 +134,7 @@ class Archive {
   }) async =>
       await _call('invite', {'space': space, 'another_person': anotherPerson, 'permissions': permissions}) as String;
 
-  /// Asks to join a space; returns its identity.
+  /// Asks to join a space; returns its identity. Without its relay the request is kept, and sent once it answers.
   Future<String> join({required String invitation, String? name}) async =>
       await _call('join', {'invitation': invitation, 'name': name}) as String;
 
@@ -269,7 +269,7 @@ class SpaceItem {
   /// Changes made here that wait for the relay.
   final int queued;
 
-  /// When it was last synchronised since the app started, in milliseconds since 1970.
+  /// When synchronising it last ended since the app started, in milliseconds since 1970 – or failed, with why.
   final int? syncedAt;
   final String? syncProblem;
 }

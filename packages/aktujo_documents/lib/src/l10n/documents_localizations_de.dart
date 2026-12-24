@@ -1123,10 +1123,6 @@ class DocumentsLocalizationsDe extends DocumentsLocalizations {
   String get waitingToBeAdded => 'Wartet darauf, von einem Gerät hinzugefügt zu werden, das diesen Space verwaltet.';
 
   @override
-  String get joining =>
-      'Beitritt erbeten – der Space kommt, sobald ein Gerät, das ihn verwaltet, dieses hinzugefügt hat.';
-
-  @override
   String get recover => 'Space zurückholen';
 
   @override

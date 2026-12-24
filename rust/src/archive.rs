@@ -909,7 +909,8 @@ impl Archive {
     }
 
     /// Asks to join a space with an invitation; its documents arrive once a device that may manage it added this one.
-    /// Returns the space's identity.
+    /// Without its relay the request is kept and sent with the next synchronisation; `sync_problem` says why. Returns the
+    /// space's identity.
     pub fn join(&self, invitation: String, name: Option<String>) -> Result<String, String> {
         let space = self.lock().join(invitation.trim(), optional(name).as_deref()).map_err(|e| e.to_string())?;
         self.changed();
@@ -1561,6 +1562,16 @@ mod tests {
 
         assert!(laptop.invite(space.clone(), true, vec!["owner".into()]).is_err());
         let invitation = laptop.invite(space.clone(), true, vec!["write".into()]).unwrap();
+
+        // Where nothing answers, the request is kept, and the space says why it waits.
+        let port = url.rsplit(':').next().unwrap().split('/').next().unwrap();
+        let nowhere = invitation.replace(&format!(":{port}/"), ":1/");
+        assert_ne!(nowhere, invitation);
+        let tablet = Archive::open(folder.join("tablet").to_string_lossy().into_owned(), None).unwrap();
+        assert_eq!(tablet.join(nowhere, None).unwrap(), space);
+        let kept = tablet.spaces().unwrap().remove(0);
+        assert!(kept.waiting && kept.relay.is_some() && kept.sync_problem.is_some());
+
         assert_eq!(phone.join(invitation, Some(" Phone ".into())).unwrap(), space);
         assert!(phone.spaces().unwrap()[0].waiting);
 

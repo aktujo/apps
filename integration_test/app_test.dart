@@ -123,6 +123,7 @@ void main() {
     await tester.pumpWidget(
       KernoidApp(
         brand: aktujoBrand,
+        offersLogin: false,
         features: [
           DocumentsFeature(
             open: () async => archive = await openArchive(folder: folder.path, keyName: keyName),
@@ -134,6 +135,10 @@ void main() {
     await waitFor(tester, key('nav-documents'));
     await waitFor(tester, find.byType(DocumentsPage));
     expect(await KeyStore.instance.read(key: keyName), isNotNull);
+    // No login in the bars: the settings of this device stand in its place.
+    expect(key('nav-account'), findsNothing);
+    expect(find.byIcon(KIcons.logIn), findsNothing);
+    expect(find.byIcon(KIcons.sunMoon), findsOneWidget);
 
     await tester.pumpWidget(const SizedBox());
     await archive.close();
@@ -261,6 +266,22 @@ void main() {
       expect(invitation, contains('#streams='));
       await tap(tester, key('secret-done'));
       await tester.pumpWidget(const SizedBox());
+
+      // Asked where nothing answers: the request is kept, and the page says why it waits.
+      final nowhere = invitation.replaceFirst(RegExp(r':\d+/'), ':1/');
+      expect(nowhere, isNot(invitation));
+      await withArchive('tablet', (tablet, _) async {
+        await tester.pumpWidget(app(DocumentsPage(archive: tablet)));
+        await tap(tester, find.text('Join a space'));
+        await enter(tester, 'invitation', nowhere);
+        await tap(tester, key('join'));
+        await waitFor(tester, find.text('Waiting to be added by a device that manages this space.'), seconds: 40);
+        final kept = (await tablet.spaces()).single;
+        expect(kept.waiting, isTrue);
+        expect(find.text(kept.syncProblem!), findsOneWidget);
+        expect(find.text('Add files'), findsNothing);
+        await tester.pumpWidget(const SizedBox());
+      });
 
       // The native library holds one archive: the guest asks to join, the first device takes them in, the guest reads.
       var there = await openArchive(folder: '${guest.path}/data', keyName: guestKey);

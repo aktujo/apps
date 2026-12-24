@@ -405,30 +405,38 @@ packages:
   kernoid_bridge:
     dependency: "direct dev"
     description:
-      path: "../kernoid-0.10.0/kit/flutter/kernoid_bridge"
-      relative: true
-    source: path
+      path: "kit/flutter/kernoid_bridge"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
+      url: "https://github.com/kernoid/kernoid"
+    source: git
     version: "0.10.0"
   kernoid_l10n:
     dependency: "direct dev"
     description:
-      path: "../kernoid-0.10.0/kit/flutter/kernoid_l10n"
-      relative: true
-    source: path
+      path: "kit/flutter/kernoid_l10n"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
+      url: "https://github.com/kernoid/kernoid"
+    source: git
     version: "0.10.0"
   kernoid_shell:
     dependency: "direct main"
     description:
-      path: "../kernoid-0.10.0/kit/flutter/kernoid_shell"
-      relative: true
-    source: path
+      path: "kit/flutter/kernoid_shell"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
+      url: "https://github.com/kernoid/kernoid"
+    source: git
     version: "0.10.0"
   kernoid_ui:
     dependency: "direct main"
     description:
-      path: "../kernoid-0.10.0/kit/flutter/kernoid_ui"
-      relative: true
-    source: path
+      path: "kit/flutter/kernoid_ui"
+      ref: "v0.10.0"
+      resolved-ref: ba54e7dcc14a7898ca1f7aebdd33c0f62e4e6b02
+      url: "https://github.com/kernoid/kernoid"
+    source: git
     version: "0.10.0"
   leak_tracker:
     dependency: transitive

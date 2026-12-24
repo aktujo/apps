@@ -335,7 +335,6 @@
   "syncedAt": "Synchronisiert {time}",
   "notSynced": "Seit dem Start der App nicht synchronisiert.",
   "waitingToBeAdded": "Wartet darauf, von einem Gerät hinzugefügt zu werden, das diesen Space verwaltet.",
-  "joining": "Beitritt erbeten – der Space kommt, sobald ein Gerät, das ihn verwaltet, dieses hinzugefügt hat.",
   "recover": "Space zurückholen",
   "recoverHint": "Mit seinem Wiederherstellungscode, wenn kein Gerät davon übrig ist.",
   "spaceId": "Identität des Space",

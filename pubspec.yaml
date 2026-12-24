@@ -3,7 +3,6 @@
 # works on the device (packages/aktujo_documents; aktujo/aktujo, docs/rfc/0012-on-kernoid.md). Dependencies are exact
 # and at least two weeks old when taken – but for kernoid's kit, from git at a release's tag. The app's one native
 # library is rust/, built by cargokit through the plugin in rust_builder/.
-# OPEN: kernoid 0.10.0 is not released yet; until then this builds only against a checkout (README.md, Development).
 name: aktujo
 description: "aktujo on desktops and phones: scan, file, find – your documents, kept safe."
 publish_to: 'none'

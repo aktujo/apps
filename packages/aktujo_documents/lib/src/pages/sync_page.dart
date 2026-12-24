@@ -237,13 +237,15 @@ class _SyncPageState extends State<SyncPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (space.waiting) Text(l.waitingToBeAdded) else Muted(_may(l, space.permissions)),
-            Muted(
-              at == null
-                  ? l.notSynced
-                  : l.syncedAt(shortDate(context, DateTime.fromMillisecondsSinceEpoch(at).toIso8601String())),
-            ),
+            if (space.syncProblem != null)
+              Problem(space.syncProblem!)
+            else
+              Muted(
+                at == null
+                    ? l.notSynced
+                    : l.syncedAt(shortDate(context, DateTime.fromMillisecondsSinceEpoch(at).toIso8601String())),
+              ),
             if (space.queued > 0) Muted(l.syncQueued(space.queued)),
-            if (space.syncProblem != null) Problem(space.syncProblem!),
             const SizedBox(height: 12),
             KButton(label: l.syncNow, icon: KIcons.refreshCw, busy: _busy, onPressed: _busy ? null : _syncNow),
           ],

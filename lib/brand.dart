@@ -4,8 +4,7 @@ import 'package:kernoid_ui/ui.dart';
 /// aktujo's look, with the colours and the font of aktujo/brand: sealing-wax red as the accent, near-black or a clear
 /// light ground, the word mark and small headings in Space Mono.
 ///
-/// On dark the red is for areas, not for small text. OPEN: the kit also draws icons and the label of a focused field in
-/// the accent; it has no token of its own for those.
+/// On dark the red is for areas, not for small text: text and icons in the accent take the colour of the text there.
 final aktujoBrand = KBrand(
   title: (_) => 'aktujo',
   light: KTokens.lightTokens.copyWith(
@@ -30,6 +29,7 @@ final aktujoBrand = KBrand(
     accent: const Color(0xFFB3262B),
     accentSoft: const Color(0x40B3262B),
     accentText: KColor.white,
+    accentSmall: const Color(0xFFE6EDF3),
     violet: const Color(0xFFB3262B),
     error: const Color(0xFFF0857F),
     errorSoft: const Color(0x1FF0857F),

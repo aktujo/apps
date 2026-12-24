@@ -190,7 +190,6 @@ class _DocumentsPageState extends State<DocumentsPage> {
     if (space == null || !mounted) return;
     _space = space;
     _folder = null;
-    KToast.show(context, DocumentsLocalizations.of(context).joining, duration: const Duration(seconds: 8));
     await _load();
   }
 
@@ -387,15 +386,18 @@ class _DocumentsPageState extends State<DocumentsPage> {
           ),
         ],
       ),
-      floating: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          KFloatingButton(icon: KIcons.imageUp, tooltip: l.scan, onPressed: _scan),
-          const SizedBox(height: 12),
-          KFloatingButton(icon: KIcons.plus, tooltip: l.docAdd, label: l.docAdd, onPressed: _addFiles),
-        ],
-      ),
+      // Nothing can be added before this device is let in.
+      floating: space.waiting
+          ? null
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                KFloatingButton(icon: KIcons.imageUp, tooltip: l.scan, onPressed: _scan),
+                const SizedBox(height: 12),
+                KFloatingButton(icon: KIcons.plus, tooltip: l.docAdd, label: l.docAdd, onPressed: _addFiles),
+              ],
+            ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -410,7 +412,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Problem(_tooMuch ? l.searchTooMuch : failureText(AppLocalizations.of(context), _failure!)),
             ),
-          Expanded(child: _list(l)),
+          Expanded(child: space.waiting ? _waiting(l, space) : _list(l)),
         ],
       ),
     );
@@ -429,6 +431,16 @@ class _DocumentsPageState extends State<DocumentsPage> {
       ],
     );
   }
+
+  /// A space this device asked to join, until it is let in – and why the relay did not get the request, if so.
+  Widget _waiting(DocumentsLocalizations l, SpaceItem space) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (space.syncProblem != null)
+        Padding(padding: const EdgeInsets.symmetric(horizontal: 16), child: Problem(space.syncProblem!)),
+      Expanded(child: EmptyView(l.waitingToBeAdded, icon: KIcons.clock)),
+    ],
+  );
 
   Widget _list(DocumentsLocalizations l) {
     final documents = _documents;

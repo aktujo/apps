@@ -2102,12 +2102,6 @@ abstract class DocumentsLocalizations {
   /// **'Waiting to be added by a device that manages this space.'**
   String get waitingToBeAdded;
 
-  /// No description provided for @joining.
-  ///
-  /// In en, this message translates to:
-  /// **'Asked to join – the space arrives once a device that manages it has added this one.'**
-  String get joining;
-
   /// No description provided for @recover.
   ///
   /// In en, this message translates to:

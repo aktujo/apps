@@ -24,7 +24,6 @@
   },
   "notSynced": "Not synced since the app started.",
   "waitingToBeAdded": "Waiting to be added by a device that manages this space.",
-  "joining": "Asked to join – the space arrives once a device that manages it has added this one.",
   "recover": "Bring a space back",
   "recoverHint": "With its recovery code, when no device of it is left.",
   "spaceId": "Identity of the space",
