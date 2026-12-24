@@ -2,8 +2,8 @@
 //
 // The app on the device, with the real Rust side: `flutter test integration_test -d macos` (or another device). Every
 // test makes an archive in a temporary folder, with a key of its own in the system's key store, and removes both.
-// Synchronising needs a relay, named by `--dart-define=AKTUJO_TEST_RELAY=<address>` (README.md, Development); without
-// one those tests are skipped.
+// Synchronising needs a relay, named by `--dart-define=AKTUJO_TEST_RELAY=<address>`, and its founding key,
+// `AKTUJO_TEST_FOUNDING_KEY` (README.md, Development); without one those tests are skipped.
 //
 // The app needs a window that is drawn: on a locked screen macOS draws none, and the tests wait for ever. Without a
 // window they run in Flutter's test program, with the same Rust side built for this machine (README.md, Development):
@@ -22,6 +22,7 @@ import 'package:kernoid_shell/kernoid_shell.dart';
 import 'package:kernoid_ui/ui.dart';
 
 const testRelay = String.fromEnvironment('AKTUJO_TEST_RELAY');
+const testFoundingKey = String.fromEnvironment('AKTUJO_TEST_FOUNDING_KEY');
 const library = String.fromEnvironment('AKTUJO_LIBRARY');
 
 /// Pumps until [finder] finds what is expected, or fails: the Rust side answers on its own threads, which
@@ -250,6 +251,16 @@ void main() {
       await tap(tester, icon('Sync and sharing'));
       await enter(tester, 'relay', testRelay);
       await enter(tester, 'device-name', 'Laptop');
+      // The relay asks for its founding key: without it the page says so, and nothing is synced.
+      await tap(tester, find.text('Start syncing'));
+      await waitFor(tester, find.textContaining('Something went wrong'), seconds: 40);
+      expect((await archive.spaces()).single.relay, isNull);
+      expect(
+        tester.widget<KTextField>(key('founding-key')).obscureText,
+        isTrue,
+        reason: 'a key is not shown while it is typed',
+      );
+      await enter(tester, 'founding-key', testFoundingKey);
       await tap(tester, find.text('Start syncing'));
       await waitFor(tester, key('secret'), seconds: 40);
       expect(find.text('Recovery code'), findsOneWidget);

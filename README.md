@@ -53,11 +53,13 @@ scripts/test-relay.sh cargo test --locked --manifest-path rust/Cargo.toml
 dart format --output=none --set-exit-if-changed lib integration_test test packages && flutter analyze
 (cd packages/aktujo_documents && flutter test)
 # The app on this machine, with a relay beside it for the test of synchronising (skipped without one):
-scripts/test-relay.sh sh -c 'flutter test integration_test -d macos --dart-define=AKTUJO_TEST_RELAY=$AKTUJO_TEST_RELAY'
+scripts/test-relay.sh sh -c 'flutter test integration_test -d macos --dart-define=AKTUJO_TEST_RELAY=$AKTUJO_TEST_RELAY \
+  --dart-define=AKTUJO_TEST_FOUNDING_KEY=$AKTUJO_TEST_FOUNDING_KEY'
 # The same tests without a window – on a locked screen macOS draws none, and the tests above wait for ever. The Rust
 # side is real, the app as it is built is not checked (on Linux the library ends in .so):
 cargo build --locked --manifest-path rust/Cargo.toml
 scripts/test-relay.sh sh -c 'flutter test test --dart-define=AKTUJO_TEST_RELAY=$AKTUJO_TEST_RELAY \
+  --dart-define=AKTUJO_TEST_FOUNDING_KEY=$AKTUJO_TEST_FOUNDING_KEY \
   --dart-define=AKTUJO_LIBRARY=$PWD/rust/target/debug/libaktujo_bridge.dylib'
 ```
 

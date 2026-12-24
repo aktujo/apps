@@ -172,7 +172,7 @@ impl Aktujo {
             import_space(path: String, name: Option<String>),
             device_name(),
             set_device_name(name: String),
-            start_sync(space: String, relay: String, name: Option<String>),
+            start_sync(space: String, relay: String, founding_key: Option<String>, name: Option<String>),
             sync_now(space: String),
             invite(space: String, another_person: bool, permissions: Vec<String>),
             join(invitation: String, name: Option<String>),

@@ -21,7 +21,7 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 [dependencies]
 # aktujo's SDK: the archive on the device – from crates.io, in the version of aktujo's release. OPEN: the version on
 # kernoid 0.10.0 is not released yet; until it is, this builds with a local patch only (README.md, Development).
-aktujo-sdk = { version = "=0.5.0", default-features = false, features = ["scan"] }
+aktujo-sdk = { version = "=0.6.0", default-features = false, features = ["scan"] }
 # kernoid's bridge, from git at the tag of the kernoid release whose Dart packages the app uses.
 kernoid_bridge = { git = "https://github.com/kernoid/kernoid", tag = "v0.10.0" }
 # kernoid's codecs, from crates.io like all its crates below the SDK: the key of the data folder as text.
@@ -33,7 +33,7 @@ tokio = { version = "1.53.3", features = ["rt"] }
 
 [dev-dependencies]
 # The texts the app shares with aktujo's web app and terminal interface: read by scripts/l10n.py, not built in.
-aktujo-locales = "=0.5.0"
+aktujo-locales = "=0.6.0"
 tokio = { version = "1.53.3", features = ["rt-multi-thread", "macros"] }
 # Photos for the test of scanning, as aktujo-scan reads them.
 image = { version = "0.25.10", default-features = false, features = ["png"] }

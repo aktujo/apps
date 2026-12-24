@@ -118,9 +118,10 @@ class Archive {
 
   Future<String?> deviceName() async => await _call('device_name') as String?;
 
-  /// Brings a space to a relay; returns the recovery code, shown this once.
-  Future<String> startSync({required String space, required String relay, String? name}) async =>
-      await _call('start_sync', {'space': space, 'relay': relay, 'name': name}) as String;
+  /// Brings a space to a relay; returns the recovery code, shown this once. [foundingKey] is for a relay that asks for
+  /// one; it is sent this once and not kept.
+  Future<String> startSync({required String space, required String relay, String? foundingKey, String? name}) async =>
+      await _call('start_sync', {'space': space, 'relay': relay, 'founding_key': foundingKey, 'name': name}) as String;
 
   Future<SyncItem> syncNow({required String space}) async =>
       SyncItem.of(await _call('sync_now', {'space': space}) as Json);

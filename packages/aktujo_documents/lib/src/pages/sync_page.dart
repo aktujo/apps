@@ -34,6 +34,7 @@ class _SyncPageState extends State<SyncPage> {
   bool _anotherPerson = false;
   final _permissions = <String>{'write'};
   final _relay = TextEditingController();
+  final _foundingKey = TextEditingController();
   final _name = TextEditingController();
 
   Archive get _archive => widget.archive;
@@ -47,6 +48,7 @@ class _SyncPageState extends State<SyncPage> {
   @override
   void dispose() {
     _relay.dispose();
+    _foundingKey.dispose();
     _name.dispose();
     super.dispose();
   }
@@ -84,7 +86,14 @@ class _SyncPageState extends State<SyncPage> {
   }
 
   Future<void> _start() => _run(() async {
-    final code = await _archive.startSync(space: widget.space, relay: _relay.text.trim(), name: _name.text.trim());
+    final code = await _archive.startSync(
+      space: widget.space,
+      relay: _relay.text.trim(),
+      foundingKey: _foundingKey.text.trim(),
+      name: _name.text.trim(),
+    );
+    // Used up here: it is not kept, not even on this page.
+    _foundingKey.clear();
     if (!mounted) return;
     final l = DocumentsLocalizations.of(context);
     await _show(l.syncCode, l.recoveryCodeHint, code);
@@ -212,6 +221,14 @@ class _SyncPageState extends State<SyncPage> {
       label: l.syncRelay,
       hint: 'https://example.org/relay/aktujo',
       helper: l.syncRelayHint,
+    ),
+    const SizedBox(height: 12),
+    KTextField(
+      key: const ValueKey('founding-key'),
+      controller: _foundingKey,
+      obscureText: true,
+      label: l.syncFoundingKey,
+      helper: l.syncFoundingKeyHint,
     ),
     const SizedBox(height: 12),
     KTextField(

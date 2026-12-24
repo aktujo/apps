@@ -527,8 +527,20 @@ abstract class DocumentsLocalizations {
   /// No description provided for @syncRelayHint.
   ///
   /// In en, this message translates to:
-  /// **'The address of a kernoid that keeps relays – on a small server or in your home network. It only ever sees encrypted data.'**
+  /// **'The address of a kernoid-relay or a kernoid that keeps relays – on a small server or in your home network. It only ever sees encrypted data.'**
   String get syncRelayHint;
+
+  /// No description provided for @syncFoundingKey.
+  ///
+  /// In en, this message translates to:
+  /// **'Founding key, if the relay asks for one'**
+  String get syncFoundingKey;
+
+  /// No description provided for @syncFoundingKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Whoever runs the relay makes the key and gives it to you. It is needed this once and not kept.'**
+  String get syncFoundingKeyHint;
 
   /// No description provided for @syncStart.
   ///

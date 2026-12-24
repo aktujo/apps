@@ -879,14 +879,21 @@ impl Archive {
     }
 
     /// Starts synchronising a space through a relay (`http://…`), as this device with `name` (or its own). Returns the
-    /// recovery code – shown once, kept on paper by the person.
-    pub fn start_sync(&self, space: String, relay: String, name: Option<String>) -> Result<String, String> {
+    /// recovery code – shown once, kept on paper by the person. `founding_key` is for a relay that asks for one; it is
+    /// sent this once and not kept.
+    pub fn start_sync(
+        &self,
+        space: String,
+        relay: String,
+        founding_key: Option<String>,
+        name: Option<String>,
+    ) -> Result<String, String> {
         let space = space_id(&space)?;
         let mut workspace = self.lock();
         if let Some(name) = optional(name) {
             workspace.set_device_name(&name).map_err(|e| e.to_string())?;
         }
-        let code = workspace.start_sync(&space, &relay).map_err(|e| e.to_string())?;
+        let code = workspace.start_sync(&space, &relay, founding_key.as_deref()).map_err(|e| e.to_string())?;
         drop(workspace);
         self.changed();
         Ok(code)
@@ -1554,7 +1561,13 @@ mod tests {
         let file = folder.join("Lease.pdf");
         std::fs::write(&file, b"%PDF-1.4 lease").unwrap();
         laptop.add_files(space.clone(), vec![file.to_string_lossy().into_owned()]).unwrap();
-        let code = laptop.start_sync(space.clone(), url.clone(), Some("Laptop".into())).unwrap();
+        // The relay lets only who holds a founding key found spaces; one that refuses leaves the space as it was.
+        let key = std::env::var("AKTUJO_TEST_FOUNDING_KEY").expect("scripts/test-relay.sh sets it with the relay");
+        for wrong in [None, Some("krf1.wrong".into())] {
+            assert!(laptop.start_sync(space.clone(), url.clone(), wrong, None).is_err());
+            assert!(laptop.spaces().unwrap()[0].relay.is_none());
+        }
+        let code = laptop.start_sync(space.clone(), url.clone(), Some(key), Some("Laptop".into())).unwrap();
         assert!(!code.is_empty());
         let all = ["write", "members", "purge"].map(String::from).to_vec();
         let synced = laptop.spaces().unwrap().remove(0);

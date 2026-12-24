@@ -243,7 +243,14 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
 
   @override
   String get syncRelayHint =>
-      'The address of a kernoid that keeps relays – on a small server or in your home network. It only ever sees encrypted data.';
+      'The address of a kernoid-relay or a kernoid that keeps relays – on a small server or in your home network. It only ever sees encrypted data.';
+
+  @override
+  String get syncFoundingKey => 'Founding key, if the relay asks for one';
+
+  @override
+  String get syncFoundingKeyHint =>
+      'Whoever runs the relay makes the key and gives it to you. It is needed this once and not kept.';
 
   @override
   String get syncStart => 'Start syncing';

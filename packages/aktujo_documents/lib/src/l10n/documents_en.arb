@@ -113,7 +113,9 @@
     }
   },
   "syncRelay": "Address of the relay",
-  "syncRelayHint": "The address of a kernoid that keeps relays – on a small server or in your home network. It only ever sees encrypted data.",
+  "syncRelayHint": "The address of a kernoid-relay or a kernoid that keeps relays – on a small server or in your home network. It only ever sees encrypted data.",
+  "syncFoundingKey": "Founding key, if the relay asks for one",
+  "syncFoundingKeyHint": "Whoever runs the relay makes the key and gives it to you. It is needed this once and not kept.",
   "syncStart": "Start syncing",
   "syncCode": "Recovery code",
   "syncCodeHint": "Write it down and keep it safe. It is shown only now: without it and without a device of this space, the space is lost.",

@@ -83,7 +83,7 @@ dependencies = [
 
 [[package]]
 name = "aktujo-core"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "jiff",
  "kernoid-base",
@@ -94,7 +94,7 @@ dependencies = [
 
 [[package]]
 name = "aktujo-doc"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "aktujo-core",
  "kernoid-base",
@@ -105,7 +105,7 @@ dependencies = [
 
 [[package]]
 name = "aktujo-extract"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "hayro",
  "kernoid-base",
@@ -115,11 +115,11 @@ dependencies = [
 
 [[package]]
 name = "aktujo-locales"
-version = "0.5.0"
+version = "0.6.0"
 
 [[package]]
 name = "aktujo-rules"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "aktujo-doc",
  "aktujo-extract",
@@ -129,7 +129,7 @@ dependencies = [
 
 [[package]]
 name = "aktujo-scan"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "hayro",
  "image",
@@ -140,7 +140,7 @@ dependencies = [
 
 [[package]]
 name = "aktujo-sdk"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "aktujo-core",
  "aktujo-doc",
