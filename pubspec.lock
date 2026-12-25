@@ -7,14 +7,14 @@ packages:
       path: rust_builder
       relative: true
     source: path
-    version: "0.5.0"
+    version: "0.6.0"
   aktujo_documents:
     dependency: "direct main"
     description:
       path: "packages/aktujo_documents"
       relative: true
     source: path
-    version: "0.5.0"
+    version: "0.6.0"
   args:
     dependency: transitive
     description:

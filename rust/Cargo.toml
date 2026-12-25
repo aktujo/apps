@@ -7,7 +7,7 @@
 
 [package]
 name = "aktujo_bridge"
-version = "0.5.0"
+version = "0.6.0"
 edition = "2024"
 rust-version = "1.94"
 license = "MIT"
@@ -19,8 +19,7 @@ publish = false
 crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
-# aktujo's SDK: the archive on the device – from crates.io, in the version of aktujo's release. OPEN: the version on
-# kernoid 0.10.0 is not released yet; until it is, this builds with a local patch only (README.md, Development).
+# aktujo's SDK: the archive on the device – from crates.io, in the version of aktujo's release.
 aktujo-sdk = { version = "=0.6.0", default-features = false, features = ["scan"] }
 # kernoid's bridge, from git at the tag of the kernoid release whose Dart packages the app uses.
 kernoid_bridge = { git = "https://github.com/kernoid/kernoid", tag = "v0.10.0" }

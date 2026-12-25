@@ -6,7 +6,7 @@
 name: aktujo
 description: "aktujo on desktops and phones: scan, file, find – your documents, kept safe."
 publish_to: 'none'
-version: 0.5.0+1
+version: 0.6.0+1
 
 environment:
   sdk: ^3.14.0

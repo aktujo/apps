@@ -35,10 +35,9 @@ An archive of an earlier app is not read; its folder is left alone.
 You need Flutter and Rust (the version in `rust/rust-toolchain.toml`). aktujo's SDK comes from crates.io, kernoid's kit
 from its repository at a release's tag.
 
-**OPEN:** aktujo's SDK on kernoid 0.10.0 is not released yet. Until then this builds only against a checkout of it: a
-`.cargo/config.toml`, not tracked, with `[patch.crates-io]` entries for aktujo's crates; their versions in
-`rust/Cargo.lock` are set again after the release. kernoid's kit is built from a checkout in the same way, with a
-`pubspec_overrides.yaml` here and in `packages/aktujo_documents/` that names its four packages by path.
+To build against a checkout of aktujo's SDK instead, add a `.cargo/config.toml`, not tracked, with `[patch.crates-io]`
+entries for aktujo's crates; for a checkout of kernoid's kit, a `pubspec_overrides.yaml` here and in
+`packages/aktujo_documents/` that names its four packages by path.
 
 The tests of synchronising run beside kernoid's own relay, as a program:
 `cargo install kernoid-relay --version 0.10.0 --locked --no-default-features --features program` – or name one with

@@ -5,7 +5,7 @@
 # the app's pubspec.yaml; the kit's packages refer to each other by path, so the app overrides them all at once.
 name: aktujo_documents
 description: "Documents in an app on kernoid: files and scans, kinds and catalogs, search, export, sync"
-version: 0.5.0
+version: 0.6.0
 publish_to: 'none'
 repository: https://github.com/aktujo/apps
 
@@ -48,6 +48,30 @@ dev_dependencies:
   flutter_lints: 6.0.0
   flutter_test:
     sdk: flutter
+
+# For this package on its own (its tests, its translations); an app's own overrides count instead. The kit's packages
+# refer to each other by path, which pub takes for other packages than those at the tag, unless they are overridden.
+dependency_overrides:
+  kernoid_bridge:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.10.0
+      path: kit/flutter/kernoid_bridge
+  kernoid_l10n:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.10.0
+      path: kit/flutter/kernoid_l10n
+  kernoid_shell:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.10.0
+      path: kit/flutter/kernoid_shell
+  kernoid_ui:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.10.0
+      path: kit/flutter/kernoid_ui
 
 flutter:
   generate: true

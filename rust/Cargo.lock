@@ -84,6 +84,8 @@ dependencies = [
 [[package]]
 name = "aktujo-core"
 version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "09875f6a5732363c760acd90c1d55a1fbc5ed6f1670b8d34336d68c2392b5bde"
 dependencies = [
  "jiff",
  "kernoid-base",
@@ -95,6 +97,8 @@ dependencies = [
 [[package]]
 name = "aktujo-doc"
 version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a7a9f0846635196a36efc2bbf7515636baca717de0831350ab5b86b7b71d21d5"
 dependencies = [
  "aktujo-core",
  "kernoid-base",
@@ -106,6 +110,8 @@ dependencies = [
 [[package]]
 name = "aktujo-extract"
 version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "56242fdfa7fb058ecd2368bf7c9c5e371aac0c809c34b6d67db0dbadd064d351"
 dependencies = [
  "hayro",
  "kernoid-base",
@@ -116,10 +122,14 @@ dependencies = [
 [[package]]
 name = "aktujo-locales"
 version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "6aa58d977d7be2c0c1dec7dbfe44ae12fc873fd1e403f997cfdad7f1f498ff8b"
 
 [[package]]
 name = "aktujo-rules"
 version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "567e82dc5fac69df7084f9980b1eee989a5017aa01639b68c64e12b85d3be1fe"
 dependencies = [
  "aktujo-doc",
  "aktujo-extract",
@@ -130,6 +140,8 @@ dependencies = [
 [[package]]
 name = "aktujo-scan"
 version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9296fdd29dc5b3b52fb2e1f81e6e8bc2c7b6d907af60512f2145a7f77d555601"
 dependencies = [
  "hayro",
  "image",
@@ -141,6 +153,8 @@ dependencies = [
 [[package]]
 name = "aktujo-sdk"
 version = "0.6.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cb6d55feea9346bb51eb0f90c53079fa53131ca74aca751c4b5e0db0261ab86a"
 dependencies = [
  "aktujo-core",
  "aktujo-doc",
@@ -166,7 +180,7 @@ dependencies = [
 
 [[package]]
 name = "aktujo_bridge"
-version = "0.5.0"
+version = "0.6.0"
 dependencies = [
  "aktujo-locales",
  "aktujo-sdk",

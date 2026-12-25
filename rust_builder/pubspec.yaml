@@ -3,7 +3,7 @@
 # cargokit (cargokit/, MIT OR Apache-2.0) – and on Android the system's key store (Java), as kernoid_native has it.
 name: aktujo_bridge
 description: "aktujo's native library: the crate of rust/, built for every platform"
-version: 0.5.0
+version: 0.6.0
 publish_to: 'none'
 
 environment:
