@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-//! The archive on the device: a data folder of `aktujo-sdk`, its spaces and documents, in the shapes the app shows
-//! (`crate::program` hands them to Dart). Only translation – what the archive does is the SDK's.
+//! The archive on the device: a data folder of `aktujo-service`, its spaces and documents, in the shapes the app shows
+//! (`crate::program` hands them to Dart). Only translation – what the archive does is the workspace's.
 //!
 //! The key of the data folder is kept by Dart in the system's key store (kernoid_shell's `KeyStore`) and handed over on
 //! opening; a new folder makes a key, which Dart then keeps.
@@ -12,13 +12,13 @@ use std::{
     time::Duration,
 };
 
-use aktujo_sdk::{
+use aktujo_service::{
     Bin, Document, DocumentId, FieldDef, FieldType, FolderView, KeyError, KeyStore, Kind, Leaving, Member, NewFile,
     Permission, PersonId, ReadState, Reader, Search, SpaceId, Standing, Step, StreamId, SyncReport, Syncer,
     TemplateOrigin, Value, Weighted, Worker, Workspace, date_of, fetch_catalog, fetch_template, kind_id, media_type_of,
     source_url,
 };
-use aktujo_sdk::{
+use aktujo_service::{
     Colour, Crop, Improve, Quad, VersionFile, Zip, ZipFiles, combined, export, export_name, import, page_png,
     preview_png,
 };
@@ -458,7 +458,7 @@ pub fn scan_photo(path: String, width: u32) -> Result<Vec<u8>, String> {
 /// The corners of the sheet of paper in the photo at `path`, as eight shares (see [`ScanOptions::corners`]); empty
 /// if the page fills the photo already or no sheet stands out.
 pub fn scan_corners(path: String) -> Result<Vec<f32>, String> {
-    let found = aktujo_sdk::find_corners(&scanned(&path)?, 0).map_err(|e| e.to_string())?;
+    let found = aktujo_service::find_corners(&scanned(&path)?, 0).map_err(|e| e.to_string())?;
     Ok(found.map(|quad| quad.points.concat()).unwrap_or_default())
 }
 
@@ -1243,8 +1243,8 @@ impl Archive {
 }
 
 /// A value as text.
-fn show(value: &aktujo_sdk::Value) -> String {
-    use aktujo_sdk::Value;
+fn show(value: &aktujo_service::Value) -> String {
+    use aktujo_service::Value;
     match value {
         Value::Text(text) | Value::Date(text) | Value::Number(text) => text.clone(),
         Value::Money { amount, currency } => format!("{amount} {currency}"),
@@ -1335,7 +1335,7 @@ mod tests {
             {"id": "letter", "name": "Letter", "names": {"de": "Brief"},
              "fields": [{"key": "sender", "name": "Sender", "type": "text"}]}]}"#
             .to_vec();
-        let hash = aktujo_sdk::Sha256Hash::of(&template).hex();
+        let hash = aktujo_service::Sha256Hash::of(&template).hex();
         let catalog = format!(
             r#"{{"format": 1, "source": {{"name": "Test"}}, "templates": [
             {{"id": "test.letters", "author": "test", "path": "templates/test/letters/template.json",
@@ -1501,7 +1501,7 @@ mod tests {
         let pdf = archive.original(space, id, 1).unwrap();
         assert!(pdf.starts_with(b"%PDF-"));
         assert_eq!(
-            aktujo_sdk::page_count(&VersionFile {
+            aktujo_service::page_count(&VersionFile {
                 name: "x.pdf".into(),
                 media_type: "application/pdf".into(),
                 bytes: pdf

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # The app on all five platforms at once (aktujo/aktujo, docs/rfc/0012-on-kernoid.md): the Rust side tested – with a
 # relay beside it (kernoid's program kernoid-relay) – and its dependencies checked; the translations generated and compared; format,
-# analysis and tests of Dart; a build for macOS, iOS (simulator), Linux, Android and Windows. aktujo's SDK comes from
+# analysis and tests of Dart; a build for macOS, iOS (simulator), Linux, Android and Windows. aktujo's crates come from
 # crates.io, kernoid's app kit from git at a release's tag. Flutter comes from
 # its repository at the version named here, Rust from rust/rust-toolchain.toml. The licence check (REUSE) and the
 # sign-off (DCO) come from falkoss/starterpack, pinned by commit; actions are pinned by commit, with the version as a

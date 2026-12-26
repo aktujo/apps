@@ -32,7 +32,7 @@ SECURITY_FIXES = {
     ("rusqlite", "0.42.0"): "RUSTSEC-2026-0459",
     ("sqlite-wasm-rs", "0.6.3"): "RUSTSEC-2026-0459",
 }
-OWN = {"aktujo-core", "aktujo-doc", "aktujo-extract", "aktujo-locales", "aktujo-rules", "aktujo-scan", "aktujo-sdk"}
+OWN = {"aktujo-core", "aktujo-extract", "aktujo-i18n", "aktujo-rules", "aktujo-scan", "aktujo-service"}
 # kernoid's crates, of the same family (aktujo/aktujo, docs/rfc/0012-on-kernoid.md).
 OWN_PREFIX = "kernoid-"
 HEADERS = {"User-Agent": "aktujo-apps check-age (https://github.com/aktujo/apps)"}

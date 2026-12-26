@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 # Writes the translations of packages/aktujo_documents, lib/src/l10n/documents_<language>.arb, from two sources: the
-# texts aktujo's web app and terminal interface share (the crate aktujo-locales, in the version rust/Cargo.lock holds)
+# texts aktujo's web app and terminal interface share (the crate aktujo-i18n, in the version rust/Cargo.lock holds)
 # and the package's own (l10n/documents_<language>.arb). A shared key becomes a Dart name (`space.new` → `spaceNew`,
 # `doc.added` → `docAdded`);
 # what is filled in (`{n}`) becomes a placeholder. The terminal interface's texts (`tui.`) are left out. An own key that
@@ -20,15 +20,15 @@ LANGUAGES = ["en", "de"]
 
 
 def shared_folder():
-    """The folder `locales/` of aktujo-locales, as cargo has it for rust/Cargo.lock."""
+    """The folder `locales/` of aktujo-i18n, as cargo has it for rust/Cargo.lock."""
     metadata = subprocess.run(
         ["cargo", "metadata", "--locked", "--format-version", "1", "--manifest-path", str(ROOT / "rust/Cargo.toml")],
         check=True, capture_output=True, text=True,
     )
     for package in json.loads(metadata.stdout)["packages"]:
-        if package["name"] == "aktujo-locales":
+        if package["name"] == "aktujo-i18n":
             return Path(package["manifest_path"]).parent / "locales"
-    sys.exit("aktujo-locales is not a dependency of rust/Cargo.toml")
+    sys.exit("aktujo-i18n is not a dependency of rust/Cargo.toml")
 
 
 def dart_name(key):
@@ -49,7 +49,7 @@ def arb(language, shared, own):
         if key == "@@locale":
             continue
         if key in out:
-            sys.exit(f"l10n/documents_{language}.arb: {key} is a shared text of aktujo-locales too – rename it")
+            sys.exit(f"l10n/documents_{language}.arb: {key} is a shared text of aktujo-i18n too – rename it")
         out[key] = value
     return json.dumps(out, indent=2, ensure_ascii=False) + "\n"
 

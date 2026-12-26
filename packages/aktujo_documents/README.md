@@ -14,4 +14,4 @@ Future<void> main() => runKernoidApp(features: [DocumentsFeature()], library: 'a
 - `lib/src/opening.dart` – the data folder and its key, kept in the system's key store.
 - `lib/src/pages/` – the pages, on `kernoid_ui`: no Material, no Cupertino.
 - `l10n/` – this package's own texts, English and German; `scripts/l10n.py` joins them with those shared with aktujo's
-  web app (`aktujo-locales`).
+  web app (`aktujo-i18n`).

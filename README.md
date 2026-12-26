@@ -4,7 +4,7 @@
 
 The apps of [aktujo](https://github.com/aktujo/aktujo): a person's archive on their devices – documents with their
 versions, folders, kinds and fields, search and the bin – end-to-end encrypted and kept in step between devices. One
-Flutter app for macOS, iOS, Linux, Android and Windows, built on aktujo's SDK (`aktujo-sdk`, MIT), which the program
+Flutter app for macOS, iOS, Linux, Android and Windows, built on aktujo's workspace (`aktujo-service`, MIT), which the program
 aktujo uses as well, and on [kernoid's app kit](https://github.com/kernoid/kernoid/tree/main/kit/flutter): its shell,
 its design system and its key store. The design is
 [RFC 0012](https://github.com/aktujo/aktujo/blob/main/docs/rfc/0012-on-kernoid.md).
@@ -26,16 +26,16 @@ An archive of an earlier app is not read; its folder is left alone.
 |---|---|
 | `lib/` | the app: kernoid's shell with aktujo's documents (`main.dart`), in aktujo's look (`brand.dart`) |
 | `packages/aktujo_documents/` | the documents as a feature for any app on kernoid's shell: the archive in Dart, opening it, the pages, their texts in English and German |
-| `rust/` | the app's one native library (`aktujo_bridge`): kernoid's bridge and the program `aktujo` – `src/archive.rs` translates `aktujo-sdk`, `src/program.rs` answers in JSON; a workspace of its own with exact, permissive dependencies |
+| `rust/` | the app's one native library (`aktujo_bridge`): kernoid's bridge and the program `aktujo` – `src/archive.rs` translates `aktujo-service`, `src/program.rs` answers in JSON; a workspace of its own with exact, permissive dependencies |
 | `rust_builder/` | cargokit, which builds `rust/` for each platform, and the key store for Android |
 | `integration_test/` | the app with its real Rust side, on a device |
 
 ## Development
 
-You need Flutter and Rust (the version in `rust/rust-toolchain.toml`). aktujo's SDK comes from crates.io, kernoid's kit
+You need Flutter and Rust (the version in `rust/rust-toolchain.toml`). aktujo's crates come from crates.io, kernoid's kit
 from its repository at a release's tag.
 
-To build against a checkout of aktujo's SDK instead, add a `.cargo/config.toml`, not tracked, with `[patch.crates-io]`
+To build against a checkout of aktujo instead, add a `.cargo/config.toml`, not tracked, with `[patch.crates-io]`
 entries for aktujo's crates; for a checkout of kernoid's kit, a `pubspec_overrides.yaml` here and in
 `packages/aktujo_documents/` that names its four packages by path.
 

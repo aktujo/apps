@@ -5,15 +5,15 @@ Rules for working in this repository. This file is public: nothing personal goes
 
 ## What this is
 
-The apps of aktujo – one Flutter app for macOS, iOS, Linux, Android and Windows, with a Rust side on aktujo's SDK
-(`aktujo-sdk`, MIT) and kernoid's app kit (kernoid/kernoid, `kit/flutter/`, MIT). A falkOSS project. The design is RFC
+The apps of aktujo – one Flutter app for macOS, iOS, Linux, Android and Windows, with a Rust side on aktujo's workspace
+(`aktujo-service`, MIT) and kernoid's app kit (kernoid/kernoid, `kit/flutter/`, MIT). A falkOSS project. The design is RFC
 0012 in aktujo/aktujo; the README has the layout and the checks.
 
 ## Principles
 
 - **Everything included:** one edition, every feature free; no paid tiers, licence keys or unlocks.
 - **No telemetry.** Only connections that are technically needed or that users start themselves.
-- **On the SDK only:** the archive is `aktujo-sdk`'s; `rust/src/` translates it for Dart and nothing more. No code of
+- **On the workspace only:** the archive is `aktujo-service`'s; `rust/src/` translates it for Dart and nothing more. No code of
   aktujo's program (API, terminal interface, command line), which is AGPL, and none of kernoid's relay: the
   tests run its program beside the app (`scripts/test-relay.sh`).
 - **On kernoid's kit:** pages are built from `kernoid_ui` – no Material, no Cupertino – and work before anyone signs in.
@@ -42,7 +42,7 @@ The apps of aktujo – one Flutter app for macOS, iOS, Linux, Android and Window
   function is a method in `rust/src/archive.rs`, a line in the table of `rust/src/program.rs` and a method of `Archive`
   in `packages/aktujo_documents/lib/src/archive.dart`; there is nothing to generate.
 - Strings: the package's own in `packages/aktujo_documents/l10n/documents_en.arb` and `documents_de.arb` (English is the
-  source); the texts shared with aktujo's web app and terminal interface come from the crate `aktujo-locales`
+  source); the texts shared with aktujo's web app and terminal interface come from the crate `aktujo-i18n`
   (`docAdded` for its `doc.added`). Change them there, not here. `scripts/l10n.py` writes `lib/src/l10n/documents_*.arb`
   of the package from both (generated – never edit them), then `flutter gen-l10n` there; an own key that is a shared one
   too is an error.
@@ -54,7 +54,7 @@ The apps of aktujo – one Flutter app for macOS, iOS, Linux, Android and Window
 
 ## Building – what is not obvious
 
-- The SDK (`aktujo-sdk`) comes from crates.io, exact, in the version of aktujo's release; kernoid's kit from git at a
+- `aktujo-service` comes from crates.io, exact, in the version of aktujo's release; kernoid's kit from git at a
   release's tag, `kernoid_bridge` in `rust/Cargo.toml` at the same one. Their crates are not held to the two weeks
   (`scripts/check-age.py`, `OWN`). To build against checkouts, README.md, Development; the `[patch]` belongs into
   `.cargo/config.toml` at the root (cargokit does not see one in `rust/`).
@@ -62,7 +62,7 @@ The apps of aktujo – one Flutter app for macOS, iOS, Linux, Android and Window
 - Rust is pinned in `rust/rust-toolchain.toml`, and cargokit is told the same version in `rust/cargokit.yaml`. Put
   `~/.cargo/bin` first on `PATH`: a Rust of Homebrew has no targets for iOS or Android.
 - The key of the data folder is kept by kernoid's `KeyStore` (`packages/aktujo_documents/lib/src/opening.dart`) and
-  handed to the SDK on opening. On macOS it is in the login keychain; on Android `KeyStorePlugin.java` in
+  handed to the workspace on opening. On macOS it is in the login keychain; on Android `KeyStorePlugin.java` in
   `rust_builder/` keeps it, a copy of `kernoid_native`'s that is updated by copying.
 - The native library holds one archive at a time: opening another folder closes the one before.
 - OpenSSL is built for SQLCipher; on Windows CI uses Strawberry Perl for it (`OPENSSL_SRC_PERL`).
