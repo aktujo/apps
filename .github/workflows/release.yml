@@ -1,0 +1,188 @@
+# SPDX-License-Identifier: MIT
+# A release, from a tag `vX.Y.Z` on a commit of main. The checks do not run again: `candidate` waits for main's run of
+# ci.yml on the commit and checks versions and changelog (scripts/release-check.sh). `build` builds the app for macOS,
+# Windows, Linux (x64, arm64) and Android. Then `approve` waits for a maintainer – the environment `release`, the only one
+# with reviewers –, and `announce` makes the release on GitHub from the changelog, with every package and their SHA-256
+# sums; before 1.0 a pre-release. Until then nothing carries the version in public: the packages are artifacts of the run.
+# The packages are not signed by a developer account: macOS ad hoc, Android with the runner's throwaway debug key (an
+# update needs the app removed first). iOS installs only what is signed and is left out. OPEN: signing, and the app stores.
+# Flutter and Rust as in ci.yml. Actions are pinned by commit, with the version as a comment.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: 3.50.0
+
+jobs:
+  # What the tag would release: a commit of main whose run of ci.yml passed, with the tag's version everywhere. Waits
+  # for main's run when the commit and the tag were pushed together. Only reads.
+  candidate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 130
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: The tag is on main
+        run: |
+          git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
+            || { echo "::error::$GITHUB_REF_NAME is not on main: release a commit of main"; exit 1; }
+      - name: The checkout is this release
+        run: scripts/release-check.sh "${GITHUB_REF_NAME#v}"
+      # GitHub makes a missing environment by itself, without reviewers: `approve` would then ask nobody.
+      - name: The environment `release` has a reviewer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          reviewers=$(gh api "repos/$GITHUB_REPOSITORY/environments/release" \
+            --jq '[.protection_rules[] | select(.type == "required_reviewers") | .reviewers[]] | length') || reviewers=0
+          [ "$reviewers" -gt 0 ] 2>/dev/null \
+            || { echo "::error::the environment release is missing or has no required reviewers (Settings → Environments)"; exit 1; }
+      - name: Main's run of ci.yml passed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 1 120); do
+            # The commit's newest run on main: its conclusion, else its status; nothing if there is none (yet).
+            state=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?head_sha=$GITHUB_SHA&branch=main" \
+              --jq '[.workflow_runs[] | select(.event == "push" or .event == "workflow_dispatch")][0] | .conclusion // .status // ""') || state=
+            case "$state" in
+              success) echo "main's run of $GITHUB_SHA passed"; exit 0 ;;
+              failure|cancelled|timed_out|startup_failure|action_required|stale|skipped|neutral)
+                echo "::error::main's run of $GITHUB_SHA ended with $state: release a commit that passed"; exit 1 ;;
+            esac
+            echo "waiting for main's run of $GITHUB_SHA (${state:-none yet})"
+            sleep 60
+          done
+          echo "::error::no finished run of ci.yml for $GITHUB_SHA: push the commit to main and let its run pass first"; exit 1
+
+  # Which Mac the build for macOS takes: the organisation's own if it is online, else GitHub's.
+  mac:
+    needs: candidate
+    uses: falkoss/starterpack/.github/workflows/macos-runner.yml@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
+    secrets:
+      RUNNERS_TOKEN: ${{ secrets.RUNNERS_TOKEN }}
+
+  # Before the approval, so that an app that does not build stops the release while nothing is public.
+  build:
+    needs: mac
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: macos-arm64, runner: macos }
+          - { platform: windows-x64, runner: windows-latest }
+          - { platform: linux-x64, runner: ubuntu-latest }
+          - { platform: linux-arm64, runner: ubuntu-24.04-arm }
+          - { platform: android-arm64, runner: ubuntu-latest }
+    runs-on: ${{ matrix.runner == 'macos' && fromJSON(needs.mac.outputs.runner) || matrix.runner }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      # The lock files and the texts byte for byte as in the repository.
+      - if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Room on the disk – tools of the runner the build does not use
+        if: matrix.platform == 'android-arm64'
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/.ghcup "$AGENT_TOOLSDIRECTORY/CodeQL"
+      - name: Flutter
+        run: |
+          git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+          # Git Bash on Windows runs the batch file, not the shell script.
+          if [[ "$RUNNER_OS" == Windows ]]; then echo "FLUTTER=flutter.bat" >> "$GITHUB_ENV"; else echo "FLUTTER=flutter" >> "$GITHUB_ENV"; fi
+      - name: Libraries for Linux – GTK, and WebKitGTK for the shell's sign-in
+        if: startsWith(matrix.platform, 'linux-')
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
+      # OpenSSL (vendored, for SQLCipher) is configured with Perl: on Windows the native Strawberry Perl, not Git's.
+      - if: runner.os == 'Windows'
+        run: echo "OPENSSL_SRC_PERL=C:/Strawberry/perl/bin/perl.exe" >> "$GITHUB_ENV"
+      # What GitHub's machines bring and a Mac of our own may lack; once there, it stays.
+      - uses: falkoss/starterpack/.github/actions/rustup@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
+      - name: CocoaPods
+        if: runner.environment == 'self-hosted'
+        run: |
+          command -v pod >/dev/null || brew install cocoapods
+          # CocoaPods stops without a UTF-8 locale, and a runner without a terminal may have none.
+          echo "LC_ALL=en_US.UTF-8" >> "$GITHUB_ENV"
+      - name: Rust toolchain from rust-toolchain.toml
+        working-directory: rust
+        run: rustup toolchain install
+      - name: Build and pack, with the licences
+        env:
+          PLATFORM: ${{ matrix.platform }}
+        run: |
+          name="aktujo-app-${GITHUB_REF_NAME#v}-$PLATFORM"
+          mkdir -p dist
+          if [ "$PLATFORM" = macos-arm64 ]; then scripts/release-macos.sh "dist/$name.zip"; exit; fi
+          "$FLUTTER" pub get --enforce-lockfile
+          mkdir "$name"
+          cp -R LICENSE LICENSES README.md "$name/"
+          case "$PLATFORM" in
+            windows-*)
+              "$FLUTTER" build windows --release
+              cp -R build/windows/x64/runner/Release/. "$name/"
+              7z a -tzip "dist/$name.zip" "$name" >/dev/null ;;
+            linux-*)
+              "$FLUTTER" build linux --release
+              cp -R "build/linux/${PLATFORM#linux-}/release/bundle/." "$name/"
+              tar -czf "dist/$name.tar.gz" "$name" ;;
+            android-*)
+              "$FLUTTER" build apk --release --target-platform android-arm64
+              cp build/app/outputs/flutter-apk/app-release.apk "dist/$name.apk" ;;
+          esac
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-${{ matrix.platform }}
+          path: dist/*
+          if-no-files-found: error
+
+  # The one approval of a release, before anything carries its version in public.
+  approve:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions: {}
+    steps:
+      - run: echo "$GITHUB_REF_NAME becomes a release on GitHub"
+
+  # The release on GitHub, with every package and their SHA-256 sums. One that is there already is left alone, so the job
+  # can run again.
+  announce:
+    needs: approve
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: app-*
+          merge-multiple: true
+          path: dist
+      - name: The release with its packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then echo "$GITHUB_REF_NAME is there already"; exit 0; fi
+          version="${GITHUB_REF_NAME#v}"
+          scripts/release-notes.sh "$version" > notes.md
+          cd dist
+          packages=(aktujo-app-"$version"-*)
+          test "${#packages[@]}" -eq 5 || { echo "::error::5 packages expected:"; ls; exit 1; }
+          sha256sum "${packages[@]}" > SHA256SUMS
+          before=(); case "$version" in 0.*|*-*) before=(--prerelease) ;; esac
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag "${before[@]}" \
+            --title "aktujo apps $version" --notes-file ../notes.md "${packages[@]}" SHA256SUMS

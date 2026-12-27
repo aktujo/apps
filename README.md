@@ -62,6 +62,14 @@ scripts/test-relay.sh sh -c 'flutter test test --dart-define=AKTUJO_TEST_RELAY=$
   --dart-define=AKTUJO_LIBRARY=$PWD/rust/target/debug/libaktujo_bridge.dylib'
 ```
 
+## Releasing
+
+Raise the version in `pubspec.yaml`, `packages/aktujo_documents/pubspec.yaml`, `rust_builder/pubspec.yaml` and
+`rust/Cargo.toml`, run `flutter pub get` and `cargo check --manifest-path rust/Cargo.toml` for the lock files, and give it a
+section in [CHANGELOG.md](CHANGELOG.md) – `scripts/release-check.sh X.Y.Z` says what is missing. Then tag the commit of `main` `vX.Y.Z`. Once CI passed for the commit and the maintainer approves the
+environment `release`, `release.yml` puts the packages for macOS, Windows, Linux and Android on GitHub. They are not
+signed by a developer account; iOS and the app stores are **OPEN**.
+
 ## Licence
 
 [MIT](LICENSE), so the apps can be published in the app stores; an SPDX header in every source file
