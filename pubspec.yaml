@@ -22,12 +22,12 @@ dependencies:
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.10.0
+      ref: v0.11.0
       path: kit/flutter/kernoid_shell
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.10.0
+      ref: v0.11.0
       path: kit/flutter/kernoid_ui
 
 dev_dependencies:
@@ -47,22 +47,22 @@ dependency_overrides:
   kernoid_bridge:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.10.0
+      ref: v0.11.0
       path: kit/flutter/kernoid_bridge
   kernoid_l10n:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.10.0
+      ref: v0.11.0
       path: kit/flutter/kernoid_l10n
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.10.0
+      ref: v0.11.0
       path: kit/flutter/kernoid_shell
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.10.0
+      ref: v0.11.0
       path: kit/flutter/kernoid_ui
   file_selector_ios: 0.5.3+6
   file_selector_macos: 0.9.5+1

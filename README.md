@@ -40,7 +40,7 @@ entries for aktujo's crates; for a checkout of kernoid's kit, a `pubspec_overrid
 `packages/aktujo_documents/` that names its four packages by path.
 
 The tests of synchronising run beside kernoid's own relay, as a program:
-`cargo install kernoid-relay --version 0.10.0 --locked --no-default-features --features program` – or name one with
+`cargo install kernoid-relay --version 0.11.0 --locked --no-default-features --features program` – or name one with
 `KERNOID_RELAY`.
 
 ```sh

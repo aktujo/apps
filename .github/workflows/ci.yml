@@ -38,7 +38,7 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - name: kernoid's relay as a program, in the release of the kit
-        run: cargo install kernoid-relay --version 0.10.0 --locked --no-default-features --features program
+        run: cargo install kernoid-relay --version 0.11.0 --locked --no-default-features --features program
       - run: ../scripts/test-relay.sh cargo test --locked
 
   deps:

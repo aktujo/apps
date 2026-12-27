@@ -9,7 +9,7 @@
 name = "aktujo_bridge"
 version = "0.6.0"
 edition = "2024"
-rust-version = "1.94"
+rust-version = "1.99"
 license = "MIT"
 repository = "https://github.com/aktujo/apps"
 description = "The native library of aktujo's apps: kernoid's bridge and aktujo's archive on the device"
@@ -20,11 +20,11 @@ crate-type = ["cdylib", "staticlib", "rlib"]
 
 [dependencies]
 # aktujo's workspace: the archive on the device – from crates.io, in the version of aktujo's release.
-aktujo-service = { version = "=0.7.0", default-features = false, features = ["scan"] }
+aktujo-service = { version = "=0.8.0", default-features = false, features = ["scan"] }
 # kernoid's bridge, from git at the tag of the kernoid release whose Dart packages the app uses.
-kernoid_bridge = { git = "https://github.com/kernoid/kernoid", tag = "v0.10.0" }
+kernoid_bridge = { git = "https://github.com/kernoid/kernoid", tag = "v0.11.0" }
 # kernoid's codecs, from crates.io like all its crates below the workspace: the key of the data folder as text.
-kernoid-codec = "0.10.0"
+kernoid-codec = "0.11.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.157"
 # The runtime kernoid's bridge runs on: the archive waits for disks and relays on its blocking threads.
@@ -32,7 +32,7 @@ tokio = { version = "1.53.3", features = ["rt"] }
 
 [dev-dependencies]
 # The texts the app shares with aktujo's web app and terminal interface: read by scripts/l10n.py, not built in.
-aktujo-i18n = "=0.7.0"
+aktujo-i18n = "=0.8.0"
 tokio = { version = "1.53.3", features = ["rt-multi-thread", "macros"] }
 # Photos for the test of scanning, as aktujo-scan reads them.
 image = { version = "0.25.10", default-features = false, features = ["png"] }
