@@ -4,8 +4,8 @@
 # analysis and tests of Dart; a build for macOS, iOS (simulator), Linux, Android and Windows. aktujo's crates come from
 # crates.io, kernoid's app kit from git at a release's tag. Flutter comes from
 # its repository at the version named here, Rust from rust/rust-toolchain.toml. The licence check (REUSE) and the
-# sign-off (DCO) come from falkoss/starterpack, pinned by commit; actions are pinned by commit, with the version as a
-# comment.
+# sign-off (DCO) on every commit come from falkoss/starterpack, pinned by commit; actions are pinned by commit, with the
+# version as a comment. The apps of a release are release.yml's.
 name: CI
 
 on:
@@ -47,12 +47,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: apps
-      - uses: EmbarkStudios/cargo-deny-action@3c6349835b2b7b196a839186cb8b78e02f7b5f25 # v2.1.1
+      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
         with:
           manifest-path: apps/rust/Cargo.toml
 
+  # Which Mac `apple` takes: the organisation's own if it is online, else GitHub's.
+  mac:
+    uses: falkoss/starterpack/.github/workflows/macos-runner.yml@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
+    secrets:
+      RUNNERS_TOKEN: ${{ secrets.RUNNERS_TOKEN }}
+
   apple:
-    runs-on: macos-latest
+    needs: mac
+    runs-on: ${{ fromJSON(needs.mac.outputs.runner) }}
+    timeout-minutes: 90
+    env:
+      # CocoaPods stops without a UTF-8 locale, and a runner without a terminal may have none.
+      LC_ALL: en_US.UTF-8
     defaults:
       run:
         working-directory: apps
@@ -64,10 +75,19 @@ jobs:
         run: |
           git clone --depth 1 --branch "$FLUTTER_VERSION" https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      # What GitHub's machines bring and a Mac of our own may lack; once there, it stays.
+      - uses: falkoss/starterpack/.github/actions/rustup@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
+      - name: CocoaPods and the iOS simulator's platform
+        if: runner.environment == 'self-hosted'
+        run: |
+          command -v pod >/dev/null || brew install cocoapods
+          xcrun simctl list runtimes | grep -q '^iOS' || xcodebuild -downloadPlatform iOS
       - name: Rust toolchain from rust-toolchain.toml
         working-directory: apps/rust
         run: rustup toolchain install
+      # Not on a Mac of our own: it clears ~/.cargo afterwards, which all runners there share and build from.
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
+        if: runner.environment == 'github-hosted'
         with:
           workspaces: apps/rust
       - run: flutter pub get --enforce-lockfile
@@ -151,6 +171,6 @@ jobs:
       - run: flutter build apk --debug --target-platform android-arm64
 
   licences:
-    uses: falkoss/starterpack/.github/workflows/reuse.yml@8fba58423b0b95131b436cb2edcb91adad742d71
+    uses: falkoss/starterpack/.github/workflows/reuse.yml@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
   sign-off:
-    uses: falkoss/starterpack/.github/workflows/dco.yml@8fba58423b0b95131b436cb2edcb91adad742d71
+    uses: falkoss/starterpack/.github/workflows/dco.yml@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
