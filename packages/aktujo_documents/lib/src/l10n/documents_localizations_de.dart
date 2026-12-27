@@ -1075,6 +1075,60 @@ class DocumentsLocalizationsDe extends DocumentsLocalizations {
   String get rightPurge => 'endgültig löschen';
 
   @override
+  String get rightAct => 'für andere schreiben (nur Server)';
+
+  @override
+  String get accountTitle => 'Konto';
+
+  @override
+  String get accountHint =>
+      'Name, Passwort und Sitzungen – und für Administratoren die Konten der Organisation – werden auf einer eigenen Seite verwaltet.';
+
+  @override
+  String get accountElsewhere => 'Dein Konto wird dort verwaltet, wo du dich anmeldest, nicht hier.';
+
+  @override
+  String get accountOpen => 'Öffnen';
+
+  @override
+  String get accountSignOut => 'Abmelden';
+
+  @override
+  String get accountAskToBeAdded => 'Oder bitte einen Admin eines Space, dich hinzuzufügen.';
+
+  @override
+  String get accountSharing => 'Personen und Rechte';
+
+  @override
+  String get accountReadOnly => 'Du darfst in diesem Space nur lesen.';
+
+  @override
+  String get accountYou => 'du';
+
+  @override
+  String get accountAdd => 'Hinzufügen';
+
+  @override
+  String get accountAddHint =>
+      'Mit der Adresse, mit der sich das Konto anmeldet. Es ist ein Konto deiner Organisation. Melden sich alle mit einem Konto von woanders an, muss es schon einmal hier gewesen sein.';
+
+  @override
+  String get accountAddress => 'Adresse des Kontos';
+
+  @override
+  String accountRemoveConfirm(Object name) {
+    return '$name aus diesem Space entfernen? Was davon sonst niemand sieht, wird endgültig gelöscht.';
+  }
+
+  @override
+  String accountLinkMade(Object path) {
+    return 'Der Link zum Weitergeben: $path';
+  }
+
+  @override
+  String get accountLinkHint => 'Für Leute ohne Konto. Wer den Link hat, sieht, was er zeigt – bis er widerrufen wird.';
+
+  @override
   String get firstSpace => 'Gib deinem ersten Space einen Namen – etwa ein privates Archiv. Weitere können folgen.';
 
   @override

@@ -2012,6 +2012,102 @@ abstract class DocumentsLocalizations {
   /// **'delete for good'**
   String get rightPurge;
 
+  /// No description provided for @rightAct.
+  ///
+  /// In en, this message translates to:
+  /// **'write for others (servers only)'**
+  String get rightAct;
+
+  /// No description provided for @accountTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get accountTitle;
+
+  /// No description provided for @accountHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Your name, password and sessions – and, for administrators, the accounts of the organisation – are managed on a page of their own.'**
+  String get accountHint;
+
+  /// No description provided for @accountElsewhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is managed where you sign in, not here.'**
+  String get accountElsewhere;
+
+  /// No description provided for @accountOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open it'**
+  String get accountOpen;
+
+  /// No description provided for @accountSignOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get accountSignOut;
+
+  /// No description provided for @accountAskToBeAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Or ask an admin of a space to add you.'**
+  String get accountAskToBeAdded;
+
+  /// No description provided for @accountSharing.
+  ///
+  /// In en, this message translates to:
+  /// **'People and rights'**
+  String get accountSharing;
+
+  /// No description provided for @accountReadOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'You may only read in this space.'**
+  String get accountReadOnly;
+
+  /// No description provided for @accountYou.
+  ///
+  /// In en, this message translates to:
+  /// **'you'**
+  String get accountYou;
+
+  /// No description provided for @accountAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get accountAdd;
+
+  /// No description provided for @accountAddHint.
+  ///
+  /// In en, this message translates to:
+  /// **'With the address the account signs in with. It is an account of your organisation. If people sign in with an account from elsewhere, it has to have been here once.'**
+  String get accountAddHint;
+
+  /// No description provided for @accountAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Address of the account'**
+  String get accountAddress;
+
+  /// No description provided for @accountRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name} from this space? What nobody else sees of theirs is purged.'**
+  String accountRemoveConfirm(Object name);
+
+  /// No description provided for @accountLinkMade.
+  ///
+  /// In en, this message translates to:
+  /// **'The link, to pass on: {path}'**
+  String accountLinkMade(Object path);
+
+  /// No description provided for @accountLinkHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For people without an account. Whoever has the link sees what it shows – until it is revoked.'**
+  String get accountLinkHint;
+
   /// No description provided for @firstSpace.
   ///
   /// In en, this message translates to:

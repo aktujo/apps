@@ -1073,6 +1073,61 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
   String get rightPurge => 'delete for good';
 
   @override
+  String get rightAct => 'write for others (servers only)';
+
+  @override
+  String get accountTitle => 'Account';
+
+  @override
+  String get accountHint =>
+      'Your name, password and sessions – and, for administrators, the accounts of the organisation – are managed on a page of their own.';
+
+  @override
+  String get accountElsewhere => 'Your account is managed where you sign in, not here.';
+
+  @override
+  String get accountOpen => 'Open it';
+
+  @override
+  String get accountSignOut => 'Sign out';
+
+  @override
+  String get accountAskToBeAdded => 'Or ask an admin of a space to add you.';
+
+  @override
+  String get accountSharing => 'People and rights';
+
+  @override
+  String get accountReadOnly => 'You may only read in this space.';
+
+  @override
+  String get accountYou => 'you';
+
+  @override
+  String get accountAdd => 'Add';
+
+  @override
+  String get accountAddHint =>
+      'With the address the account signs in with. It is an account of your organisation. If people sign in with an account from elsewhere, it has to have been here once.';
+
+  @override
+  String get accountAddress => 'Address of the account';
+
+  @override
+  String accountRemoveConfirm(Object name) {
+    return 'Remove $name from this space? What nobody else sees of theirs is purged.';
+  }
+
+  @override
+  String accountLinkMade(Object path) {
+    return 'The link, to pass on: $path';
+  }
+
+  @override
+  String get accountLinkHint =>
+      'For people without an account. Whoever has the link sees what it shows – until it is revoked.';
+
+  @override
   String get firstSpace => 'Name your first space – a private archive, for example. More can follow.';
 
   @override
