@@ -38,6 +38,9 @@ The apps of aktujo – one Flutter app for macOS, iOS, Linux, Android and Window
 - Claims need a source; unverified statements are marked **OPEN**.
 - Dependencies exact (`=x.y.z` in `rust/Cargo.toml`, `pubspec.lock` checked in) and at least 14 days old –
   `scripts/check-age.py` after changing `rust/Cargo.lock`.
+- Own code first (falkoss/starterpack, `docs/practices.md`): what comes from outside the falkOSS stack stands in
+  `dependencies.toml` with its reason; `OPEN:` begins the reason of what is still to be decided or replaced.
+- What changes for those who use the app stands in `CHANGELOG.md` under Unreleased.
 - The app has one native library, `rust/`: it re-exports `kernoid_bridge` and registers the program `aktujo`. A new
   function is a method in `rust/src/archive.rs`, a line in the table of `rust/src/program.rs` and a method of `Archive`
   in `packages/aktujo_documents/lib/src/archive.dart`; there is nothing to generate.

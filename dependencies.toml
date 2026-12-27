@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: MIT
+# Why the apps take something from outside the falkOSS stack – each direct dependency with its reason. The rule is
+# "Own code first" (`own-code`) in falkoss/starterpack, docs/practices.md; its bin/check-project finds what is missing here
+# and what is no longer used. `OPEN:` begins the reason of what is still to be decided or replaced.
+
+[cargo]
+image = "photos for the test of scanning, as aktujo-scan reads them; only for the tests"
+serde = "what the ecosystem has agreed on for serialisation"
+serde_json = "JSON for serde: how Dart and the archive speak"
+tokio = "the asynchronous runtime the ecosystem has agreed on; kernoid's bridge runs on it"
+
+[pub]
+args = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+collection = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+convert = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+crypto = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+ed25519_edwards = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+file_selector = "OPEN: the system's dialogs for opening and saving files; kernoid's app kit may bring them"
+flutter_lints = "the lints Flutter's own project recommends; only for the analysis"
+flutter_rust_bridge = "OPEN: only the tests, which open kernoid's bridge without a window; goes when kernoid_bridge no longer needs it"
+github = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+hex = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+http = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+image_picker = "OPEN: the camera and the photos of a phone; kernoid's app kit may bring them"
+intl = "Dart's own package for plurals and dates, which Flutter's generated translations call"
+lints = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+logging = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+path = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+path_provider = "OPEN: where a platform keeps an app's data; kernoid's app kit may bring it"
+share_plus = "OPEN: the system's sheet for sharing a file; kernoid's app kit may bring it"
+source_span = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+test = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+toml = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+version = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
+yaml = "OPEN: a build tool of cargokit, which builds rust/ for every platform; what replaces cargokit is being worked on in kernoid's app kit"
