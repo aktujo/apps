@@ -19,3 +19,7 @@ encrypted, on aktujo 0.8 and kernoid 0.11. An archive of the app before 0.6.0 is
 - A space exported as a ZIP and read back in as a new one.
 - Packages of a release for macOS, Windows, Linux (x64, arm64) and Android, not signed by a developer account – for
   testing.
+
+### Changed
+
+- On macOS the app is built for Apple silicon only.
