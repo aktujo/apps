@@ -21,9 +21,10 @@ LANGUAGES = ["en", "de"]
 
 def shared_folder():
     """The folder `locales/` of aktujo-i18n, as cargo has it for rust/Cargo.lock."""
+    # In rust/, whose rust-toolchain.toml says which cargo: a runner of our own has no other.
     metadata = subprocess.run(
-        ["cargo", "metadata", "--locked", "--format-version", "1", "--manifest-path", str(ROOT / "rust/Cargo.toml")],
-        check=True, capture_output=True, text=True,
+        ["cargo", "metadata", "--locked", "--format-version", "1"],
+        cwd=ROOT / "rust", check=True, stdout=subprocess.PIPE, text=True,
     )
     for package in json.loads(metadata.stdout)["packages"]:
         if package["name"] == "aktujo-i18n":
