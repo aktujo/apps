@@ -123,7 +123,8 @@ jobs:
           cp -R LICENSE LICENSES README.md "$name/"
           case "$PLATFORM" in
             windows-*)
-              "$FLUTTER" build windows --release
+              # OpenSSL's perl, not Git Bash's: see ci.yml.
+              PATH="/c/Strawberry/perl/bin:$PATH" "$FLUTTER" build windows --release
               cp -R build/windows/x64/runner/Release/. "$name/"
               7z a -tzip "dist/$name.zip" "$name" >/dev/null ;;
             linux-*)

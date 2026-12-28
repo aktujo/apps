@@ -137,7 +137,12 @@ jobs:
       - run: $FLUTTER pub get --enforce-lockfile
       - name: Build
         run: |
-          if [[ "$RUNNER_OS" == Windows ]]; then "$FLUTTER" build windows --debug; else "$FLUTTER" build linux --debug; fi
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            # OpenSSL (in SQLCipher) is configured by perl; Git Bash's own comes first otherwise, and lacks modules.
+            PATH="/c/Strawberry/perl/bin:$PATH" "$FLUTTER" build windows --debug
+          else
+            "$FLUTTER" build linux --debug
+          fi
 
   android:
     runs-on: ubuntu-latest
