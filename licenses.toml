@@ -1,0 +1,47 @@
+# SPDX-License-Identifier: MIT
+# The licences of what others made and is in the app, beside those Flutter collects from the Dart packages by itself: what
+# each file is made of. scripts/licenses.py reads this – it hands it to kernoid's own script, which explains it, with the
+# places filled in: `{repo}` is this repository, `{kernoid}` kernoid's at the
+# tag rust/Cargo.toml names, `{crate:<name>}` the folder of a crate in rust/Cargo.lock.
+
+# The systems the app is for.
+targets = [
+  "aarch64-apple-darwin",
+  "aarch64-apple-ios",
+  "aarch64-linux-android",
+  "aarch64-unknown-linux-gnu",
+  "x86_64-pc-windows-msvc",
+  "x86_64-unknown-linux-gnu",
+]
+# The licence of the repository's own crate; another one is an error.
+ours = ["MIT"]
+
+# The native library: the pubspec of rust_builder/ names the file (`flutter: licenses:`), so Flutter puts it beside those of
+# the Dart packages, and the page of licences of kernoid's shell shows them all.
+[programs.bridge]
+file = "{repo}/rust_builder/licenses/rust.txt"
+crates = [{ manifest = "{repo}/rust/Cargo.toml" }]
+works = ["foxit-fonts", "kurbo", "libtomcrypt", "openssl", "pdfjs", "sqlcipher", "unicode"]
+
+# The font of the word mark (assets/fonts), in the app's own pubspec.
+[programs.looks]
+file = "{repo}/assets/licenses/looks.txt"
+works = ["space-mono"]
+
+# What is no crate, or is in a crate that does not bring its text. SQLCipher, with libtomcrypt in it, and OpenSSL are C,
+# in crates that only the build uses: kernoid's script does not see them.
+[works]
+foxit-fonts = { name = "Foxit fonts (in hayro)", file = "{kernoid}/scripts/licenses/foxit-fonts.txt" }
+kurbo = { name = "kurbo (in hayro)", file = "{kernoid}/scripts/licenses/kurbo.txt" }
+libtomcrypt = { name = "libtomcrypt (in SQLCipher)", file = "{crate:sqlcipher-src}/sqlcipher/LICENSE-libtomcrypt" }
+openssl = { name = "OpenSSL", file = "{crate:openssl-src}/openssl/LICENSE.txt" }
+pdfjs = { name = "pdf.js (in hayro)", file = "{kernoid}/kit/flutter/kernoid_bridge/hayro/LICENSE-APACHE", before = "Copyright 2012 Mozilla Foundation\n\nChanged: ported to Rust for hayro.\n\n" }
+space-mono = { name = "Space Mono", file = "{repo}/assets/fonts/OFL.txt" }
+sqlcipher = { name = "SQLCipher", file = "{crate:sqlcipher-src}/sqlcipher/LICENSE-sqlcipher" }
+unicode = { name = "Unicode's data (in kernoid's tables)", file = "{kernoid}/LICENSES/Unicode-3.0.txt" }
+
+# Of crates that bring none, beside those kernoid's script knows.
+[texts]
+# kernoid's changed copies of hayro lie in its repository, their text one folder up; those of crates.io bring theirs.
+"hayro*" = "{kernoid}/kit/flutter/kernoid_bridge/hayro/LICENSE-MIT"
+kernoid_bridge = "{kernoid}/kit/flutter/kernoid_bridge/LICENSE"

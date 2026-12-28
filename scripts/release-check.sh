@@ -33,6 +33,14 @@ done
 says rust/Cargo.toml "$(sed -n '/^\[package\]/,/^\[/s/^version = "\(.*\)"/\1/p' rust/Cargo.toml)"
 says rust/Cargo.lock "$(grep -A 1 '^name = "aktujo_bridge"$' rust/Cargo.lock | sed -n 's/^version = "\(.*\)"/\1/p')"
 
+# kernoid's kit at one release's tag everywhere: its Dart packages and the bridge in the native library belong together.
+kit=$(sed -n 's/^kernoid_bridge = .*tag = "\([^"]*\)".*/\1/p' rust/Cargo.toml)
+[[ $kit =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || problem rust/Cargo.toml "kernoid_bridge is not at a release's tag: ${kit:-(none)}"
+for file in pubspec.yaml packages/aktujo_documents/pubspec.yaml rust_builder/pubspec.yaml; do
+  refs=$(sed -n 's/^ *ref: *//p' "$file" | sort -u)
+  [ "$refs" = "$kit" ] || problem "$file" "has kernoid's kit at ${refs//$'\n'/, }, rust/Cargo.toml at $kit"
+done
+
 # The version has its section in the changelog, the newest, with the day of the release and something in it.
 heading=$(grep '^## ' CHANGELOG.md | grep -v -m 1 '^## \[Unreleased\]' || true)
 if [[ "$heading " != "## [$version] "* ]]; then

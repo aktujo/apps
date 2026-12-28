@@ -433,7 +433,7 @@ fn scanned(path: &str) -> Result<VersionFile, String> {
     let media_type =
         media_type_of(name).filter(|t| t.starts_with("image/")).ok_or_else(|| format!("{name}: not an image"))?;
     let bytes = std::fs::read(path).map_err(|e| format!("{name}: {e}"))?;
-    Ok(VersionFile { name: name.to_owned(), media_type: media_type.to_owned(), bytes })
+    Ok(VersionFile::new(name, media_type, bytes))
 }
 
 /// A page of a scan as it will be, as PNG `width` pixels wide: the photo at `path`, the sheet cut out along
@@ -710,6 +710,14 @@ impl Archive {
             fields,
             text,
         })
+    }
+
+    /// Reads a document that could not be read once more, in the background. One that was read stays as it is.
+    pub fn read_again(&self, space: String, document: String) -> Result<(), String> {
+        let (space, id) = (space_id(&space)?, document_id(&document)?);
+        self.lock().read_again(&space, &id).map_err(|e| e.to_string())?;
+        self.worker.wake();
+        Ok(())
     }
 
     /// The bytes of a version (from 1), to show or share.
@@ -1500,16 +1508,39 @@ mod tests {
         assert_eq!(detail.versions[0].media_type, "application/pdf");
         let pdf = archive.original(space, id, 1).unwrap();
         assert!(pdf.starts_with(b"%PDF-"));
-        assert_eq!(
-            aktujo_service::page_count(&VersionFile {
-                name: "x.pdf".into(),
-                media_type: "application/pdf".into(),
-                bytes: pdf
-            })
-            .unwrap(),
-            2
-        );
+        assert_eq!(aktujo_service::page_count(&VersionFile::new("x.pdf", "application/pdf", pdf)).unwrap(), 2);
         // The reader in the background may still write; the folder is temporary anyway.
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+
+    #[test]
+    fn a_document_that_could_not_be_read_is_read_again_when_asked() {
+        let folder = std::env::temp_dir().join(format!("aktujo-bridge-again-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        std::fs::create_dir_all(&folder).unwrap();
+        let archive = Archive::open(folder.join("data").to_string_lossy().into_owned(), None).unwrap();
+        let space = archive.found_space("Home".into()).unwrap();
+        let file = folder.join("Broken.pdf");
+        std::fs::write(&file, b"%PDF-1.4 broken").unwrap();
+        archive.add_files(space.clone(), vec![file.to_string_lossy().into_owned()]).unwrap();
+        let id = archive.documents(space.clone(), String::new(), None, false).unwrap().remove(0).id;
+        let settled = || {
+            let deadline = std::time::Instant::now() + Duration::from_secs(20);
+            loop {
+                let reading = archive.document(space.clone(), id.clone()).unwrap().item.reading;
+                if !matches!(reading.as_str(), "waiting" | "reading") || std::time::Instant::now() > deadline {
+                    return reading;
+                }
+                std::thread::sleep(Duration::from_millis(20));
+            }
+        };
+        assert_eq!(settled(), "failed");
+        // Asked for before the reader comes to it, it waits.
+        archive.lock().read_again(&space_id(&space).unwrap(), &document_id(&id).unwrap()).unwrap();
+        assert_eq!(archive.document(space.clone(), id.clone()).unwrap().item.reading, "waiting");
+        archive.read_again(space.clone(), id.clone()).unwrap();
+        assert_eq!(settled(), "failed", "read once more, and no better");
+        assert!(archive.read_again(space.clone(), "nothing".into()).is_err());
         let _ = std::fs::remove_dir_all(&folder);
     }
 

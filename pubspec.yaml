@@ -2,11 +2,11 @@
 # aktujo's app for macOS, iOS, Linux, Android and Windows: kernoid's shell with aktujo's documents as a feature that
 # works on the device (packages/aktujo_documents; aktujo/aktujo, docs/rfc/0012-on-kernoid.md). Dependencies are exact
 # and at least two weeks old when taken – but for kernoid's kit, from git at a release's tag. The app's one native
-# library is rust/, built by cargokit through the plugin in rust_builder/.
+# library is rust/, built by the hook of the package rust_builder/ (hook/build.dart).
 name: aktujo
 description: "aktujo on desktops and phones: scan, file, find – your documents, kept safe."
 publish_to: 'none'
-version: 0.6.0+1
+version: 0.9.0+1
 
 environment:
   sdk: ^3.14.0
@@ -22,12 +22,12 @@ dependencies:
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.11.0
+      ref: v0.12.0
       path: kit/flutter/kernoid_shell
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.11.0
+      ref: v0.12.0
       path: kit/flutter/kernoid_ui
 
 dev_dependencies:
@@ -40,6 +40,7 @@ dev_dependencies:
   flutter_rust_bridge: any
   kernoid_bridge: any
   kernoid_l10n: any
+  path_provider: any
 
 # The kit's packages refer to each other by path: all of them are named here, from the same release. Below them the
 # platform parts of plugins, set back to their newest versions at least two weeks old (CLAUDE.md, Rules).
@@ -47,22 +48,33 @@ dependency_overrides:
   kernoid_bridge:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.11.0
+      ref: v0.12.0
       path: kit/flutter/kernoid_bridge
+  kernoid_files:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.12.0
+      path: kit/flutter/kernoid_files
   kernoid_l10n:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.11.0
+      ref: v0.12.0
       path: kit/flutter/kernoid_l10n
+  # The SDK: the shell takes its login window.
+  kernoid_sdk:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.12.0
+      path: kit/flutter/kernoid_sdk
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.11.0
+      ref: v0.12.0
       path: kit/flutter/kernoid_shell
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.11.0
+      ref: v0.12.0
       path: kit/flutter/kernoid_ui
   file_selector_ios: 0.5.3+6
   file_selector_macos: 0.9.5+1
@@ -70,6 +82,9 @@ dependency_overrides:
 
 flutter:
   uses-material-design: false
+  # Space Mono's licence, written by scripts/licenses.py; those of the native library come with rust_builder/.
+  licenses:
+    - assets/licenses/looks.txt
   # The word mark and small headings in Space Mono, as aktujo/brand has them (assets/fonts, OFL-1.1); the interface's
   # text comes with kernoid_ui.
   fonts:

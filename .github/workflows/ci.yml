@@ -38,8 +38,10 @@ jobs:
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets -- -D warnings
       - name: kernoid's relay as a program, in the release of the kit
-        run: cargo install kernoid-relay --version 0.11.0 --locked --no-default-features --features program
+        run: cargo install kernoid-relay --version 0.12.0 --locked --no-default-features --features program
       - run: ../scripts/test-relay.sh cargo test --locked
+      - name: The licences of what is in the app are current
+        run: python3 ../scripts/licenses.py --check
 
   deps:
     runs-on: ubuntu-latest
@@ -61,9 +63,6 @@ jobs:
     needs: mac
     runs-on: ${{ fromJSON(needs.mac.outputs.runner) }}
     timeout-minutes: 90
-    env:
-      # CocoaPods stops without a UTF-8 locale, and a runner without a terminal may have none.
-      LC_ALL: en_US.UTF-8
     defaults:
       run:
         working-directory: apps
@@ -77,10 +76,9 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
       # What GitHub's machines bring and a Mac of our own may lack; once there, it stays.
       - uses: falkoss/starterpack/.github/actions/rustup@ecd773ca4e2203c50e1a99ce29de24acbc12ec79
-      - name: CocoaPods and the iOS simulator's platform
+      - name: The iOS simulator's platform
         if: runner.environment == 'self-hosted'
         run: |
-          command -v pod >/dev/null || brew install cocoapods
           xcrun simctl list runtimes | grep -q '^iOS' || xcodebuild -downloadPlatform iOS
       - name: Rust toolchain from rust-toolchain.toml
         working-directory: apps/rust
@@ -89,14 +87,15 @@ jobs:
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
         if: runner.environment == 'github-hosted'
         with:
-          workspaces: apps/rust
+          # The build hook has its target folder in the app's .dart_tool; what follows the arrow is seen from the crate.
+          workspaces: apps/rust -> ../.dart_tool/hooks_runner/shared/aktujo_bridge/build/cargo
       - run: flutter pub get --enforce-lockfile
       - name: Translations up to date
         run: |
           python3 scripts/l10n.py
           (cd packages/aktujo_documents && flutter gen-l10n)
           git diff --exit-code packages/aktujo_documents/lib/src/l10n
-      - run: dart format --output=none --set-exit-if-changed lib integration_test test packages
+      - run: dart format --output=none --set-exit-if-changed lib integration_test test packages rust_builder/hook
       - run: flutter analyze
       - run: flutter test
         working-directory: apps/packages/aktujo_documents
@@ -125,18 +124,16 @@ jobs:
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
           # Git Bash on Windows runs the batch file, not the shell script.
           if [[ "$RUNNER_OS" == Windows ]]; then echo "FLUTTER=flutter.bat" >> "$GITHUB_ENV"; else echo "FLUTTER=flutter" >> "$GITHUB_ENV"; fi
-      - name: Libraries for Linux – GTK, and WebKitGTK for the shell's sign-in
+      - name: Libraries for Linux – GTK
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev libwebkit2gtk-4.1-dev
-      # OpenSSL (vendored, for SQLCipher) is configured with Perl: on Windows the native Strawberry Perl, not Git's.
-      - if: runner.os == 'Windows'
-        run: echo "OPENSSL_SRC_PERL=C:/Strawberry/perl/bin/perl.exe" >> "$GITHUB_ENV"
+        run: sudo apt-get update && sudo apt-get install -y clang cmake ninja-build pkg-config libgtk-3-dev
       - name: Rust toolchain from rust-toolchain.toml
         working-directory: apps/rust
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
         with:
-          workspaces: apps/rust
+          # The build hook has its target folder in the app's .dart_tool; what follows the arrow is seen from the crate.
+          workspaces: apps/rust -> ../.dart_tool/hooks_runner/shared/aktujo_bridge/build/cargo
       - run: $FLUTTER pub get --enforce-lockfile
       - name: Build
         run: |
@@ -147,8 +144,6 @@ jobs:
     defaults:
       run:
         working-directory: apps
-    env:
-      CARGO_PROFILE_DEV_DEBUG: "0"
     steps:
       - name: Room on the disk – tools of the runner the build does not use
         working-directory: .
@@ -165,7 +160,8 @@ jobs:
         run: rustup toolchain install
       - uses: Swatinem/rust-cache@2201cc584a476d1b508be977bbe4b7d1c7a52e9c # v2.9.3
         with:
-          workspaces: apps/rust
+          # The build hook has its target folder in the app's .dart_tool; what follows the arrow is seen from the crate.
+          workspaces: apps/rust -> ../.dart_tool/hooks_runner/shared/aktujo_bridge/build/cargo
       - run: flutter pub get --enforce-lockfile
       # One architecture is enough to see that it builds.
       - run: flutter build apk --debug --target-platform android-arm64

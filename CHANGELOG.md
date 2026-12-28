@@ -3,12 +3,15 @@
 
 What changes from release to release of aktujo's apps, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org).
-There is no release yet: the versions up to 0.6.0 stand in the files only.
+0.9.0 is the first release: the versions before it stood in the files only.
 
 ## [Unreleased]
 
-The app for macOS, iOS, Linux, Android and Windows, in English and German: an archive on the device, end-to-end
-encrypted, on aktujo 0.8 and kernoid 0.11. An archive of the app before 0.6.0 is not read; its folder is left alone.
+## [0.9.0] – 2026-12-28
+
+The first release: the app for macOS, Linux, Android and Windows, in English and German – an archive on the device,
+end-to-end encrypted, on aktujo 0.9 and kernoid 0.12. It builds for iOS as well, but there is no package: iOS installs
+only what is signed. An archive of the app before 0.6.0 is not read; its folder is left alone.
 
 ### Added
 
@@ -17,9 +20,25 @@ encrypted, on aktujo 0.8 and kernoid 0.11. An archive of the app before 0.6.0 is
 - Scanning with the camera or from images into one PDF: the sheet found, straightened, trimmed, grey or black and white.
 - Spaces kept in step between devices and shared through a relay: invitations, members, the recovery code.
 - A space exported as a ZIP and read back in as a new one.
+- A document opens in the app: PDFs, drawn by hayro in Rust, and images; anything else in another app of the system.
+- A document that could not be read says so, and is read once more when you ask for it: “Read again”. One at which the app
+  ended three times is not read again by itself.
+- The licences of what others made and is in the app, in its settings.
 - Packages of a release for macOS, Windows, Linux (x64, arm64) and Android, not signed by a developer account – for
   testing.
 
 ### Changed
 
 - On macOS the app is built for Apple silicon only.
+- Linux no longer needs WebKitGTK.
+- Building: a build hook of Dart's builds the Rust side; cargokit and CocoaPods are gone.
+
+### Fixed
+
+- Android: the app checks a relay's certificate against the system's trust store; before, no relay could be reached over
+  HTTPS. Not tried on a device yet (OPEN).
+
+### Security
+
+- A file made to take too much memory or time can still end the app or keep it from reading other documents, as an app
+  cannot read files in a process of its own: what holds and what does not is in the README, “Files you did not make”.

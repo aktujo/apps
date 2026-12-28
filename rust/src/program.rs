@@ -161,6 +161,7 @@ impl Aktujo {
             documents(space: String, words: String, folder: Option<String>, bin: bool),
             add_files(space: String, paths: Vec<String>),
             document(space: String, document: String),
+            read_again(space: String, document: String),
             set_title(space: String, document: String, title: String),
             file(space: String, document: String, folder: String),
             unfile(space: String, document: String, folder: String),

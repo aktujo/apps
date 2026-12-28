@@ -7,14 +7,14 @@ packages:
       path: rust_builder
       relative: true
     source: path
-    version: "0.6.0"
+    version: "0.9.0"
   aktujo_documents:
     dependency: "direct main"
     description:
       path: "packages/aktujo_documents"
       relative: true
     source: path
-    version: "0.6.0"
+    version: "0.9.0"
   args:
     dependency: transitive
     description:
@@ -67,10 +67,10 @@ packages:
     dependency: transitive
     description:
       name: code_assets
-      sha256: bf394f466ba9205f1812a0433b392d6af280f155f56651eda7c18cc32ed493b8
+      sha256: "1ef22a0be3af9370bd9481ac76db114db92bfe75d5ca2b2d7bc911764478a4d9"
       url: "https://pub.dev"
     source: hosted
-    version: "1.2.1"
+    version: "2.2.0"
   collection:
     dependency: transitive
     description:
@@ -95,14 +95,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.8"
-  desktop_webview_window:
-    dependency: transitive
-    description:
-      name: desktop_webview_window
-      sha256: "20c3ac0f0404f72a0ce76f6f729f4dc656c04747f42e0a38d9553855b1d6012e"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.3.2"
   fake_async:
     dependency: transitive
     description:
@@ -251,22 +243,6 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  flutter_web_auth_2:
-    dependency: transitive
-    description:
-      name: flutter_web_auth_2
-      sha256: a7655829251ee63aae64a748f8512f36670d8eba4657b0055cdf5ef304a9d164
-      url: "https://pub.dev"
-    source: hosted
-    version: "5.1.0"
-  flutter_web_auth_2_platform_interface:
-    dependency: transitive
-    description:
-      name: flutter_web_auth_2_platform_interface
-      sha256: ba0fbba55bffb47242025f96852ad1ffba34bc451568f56ef36e613612baffab
-      url: "https://pub.dev"
-    source: hosted
-    version: "5.0.0"
   flutter_web_plugins:
     dependency: transitive
     description: flutter
@@ -281,10 +257,10 @@ packages:
     dependency: transitive
     description:
       name: hooks
-      sha256: "9a62a50b50b769a737bc0a8ff381f333529df3ab746b2f6b02e83760231455ba"
+      sha256: eaac480a35ec0814146c2c48d96aaa829e0e44a7662c88ae84c9edf4bc35651f
       url: "https://pub.dev"
     source: hosted
-    version: "2.0.2"
+    version: "2.2.0"
   http:
     dependency: transitive
     description:
@@ -406,38 +382,56 @@ packages:
     dependency: "direct dev"
     description:
       path: "kit/flutter/kernoid_bridge"
-      ref: "v0.11.0"
-      resolved-ref: "5479aecc6c01b53cd815fdb93abfe9bda29d018e"
+      ref: "v0.12.0"
+      resolved-ref: fab102f6d34c44a0d7ff420ecf089a509394f7e7
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.11.0"
+    version: "0.12.0"
+  kernoid_files:
+    dependency: "direct overridden"
+    description:
+      path: "kit/flutter/kernoid_files"
+      ref: "v0.12.0"
+      resolved-ref: fab102f6d34c44a0d7ff420ecf089a509394f7e7
+      url: "https://github.com/kernoid/kernoid"
+    source: git
+    version: "0.12.0"
   kernoid_l10n:
     dependency: "direct dev"
     description:
       path: "kit/flutter/kernoid_l10n"
-      ref: "v0.11.0"
-      resolved-ref: "5479aecc6c01b53cd815fdb93abfe9bda29d018e"
+      ref: "v0.12.0"
+      resolved-ref: fab102f6d34c44a0d7ff420ecf089a509394f7e7
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.11.0"
+    version: "0.12.0"
+  kernoid_sdk:
+    dependency: "direct overridden"
+    description:
+      path: "kit/flutter/kernoid_sdk"
+      ref: "v0.12.0"
+      resolved-ref: fab102f6d34c44a0d7ff420ecf089a509394f7e7
+      url: "https://github.com/kernoid/kernoid"
+    source: git
+    version: "0.12.0"
   kernoid_shell:
     dependency: "direct main"
     description:
       path: "kit/flutter/kernoid_shell"
-      ref: "v0.11.0"
-      resolved-ref: "5479aecc6c01b53cd815fdb93abfe9bda29d018e"
+      ref: "v0.12.0"
+      resolved-ref: fab102f6d34c44a0d7ff420ecf089a509394f7e7
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.11.0"
+    version: "0.12.0"
   kernoid_ui:
     dependency: "direct main"
     description:
       path: "kit/flutter/kernoid_ui"
-      ref: "v0.11.0"
-      resolved-ref: "5479aecc6c01b53cd815fdb93abfe9bda29d018e"
+      ref: "v0.12.0"
+      resolved-ref: fab102f6d34c44a0d7ff420ecf089a509394f7e7
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.11.0"
+    version: "0.12.0"
   leak_tracker:
     dependency: transitive
     description:
@@ -522,10 +516,10 @@ packages:
     dependency: transitive
     description:
       name: objective_c
-      sha256: b7fb95a6d9a4f009edd63dc5ac69f07420b23a16161c6dd8660290b59c602e8e
+      sha256: c965d264fd4b0b4dd402dce9d049b70656bf98d3ca108b9bc55d2544ceadbe5e
       url: "https://pub.dev"
     source: hosted
-    version: "9.5.0"
+    version: "9.6.4"
   package_config:
     dependency: transitive
     description:
@@ -543,7 +537,7 @@ packages:
     source: hosted
     version: "1.9.1"
   path_provider:
-    dependency: transitive
+    dependency: "direct dev"
     description:
       name: path_provider
       sha256: a7f4874f987173da295a61c181b8ee71dab59b332a486b391babf26a1b884825
@@ -626,10 +620,10 @@ packages:
     dependency: transitive
     description:
       name: record_use
-      sha256: "2551bd8eecfe95d14ae75f6021ad0248be5c27f138c2ec12fcb52b500b3ba1ed"
+      sha256: "1cb8564af8d43b464294411db9217f5ec04891c6f22ee2c32d73ae05e88a6bd2"
       url: "https://pub.dev"
     source: hosted
-    version: "0.6.0"
+    version: "1.1.1"
   share_plus:
     dependency: transitive
     description:
@@ -827,14 +821,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "6.4.0"
-  window_to_front:
-    dependency: transitive
-    description:
-      name: window_to_front
-      sha256: "14fad8984db4415e2eeb30b04bb77140b180e260d6cb66b26de126a8657a9241"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.0.4"
   xdg_directories:
     dependency: transitive
     description:

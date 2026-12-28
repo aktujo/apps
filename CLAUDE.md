@@ -18,18 +18,22 @@ The apps of aktujo – one Flutter app for macOS, iOS, Linux, Android and Window
   tests run its program beside the app (`scripts/test-relay.sh`).
 - **On kernoid's kit:** pages are built from `kernoid_ui` – no Material, no Cupertino – and work before anyone signs in.
   What the kit has is used, not built again: its texts (`AppLocalizations`), notes (`KToast`), errors and empty pages
-  (`ErrorView`, `EmptyView`), formats (`kernoid_shell/app/format.dart`). What it lacks is asked of kernoid, not copied; the key store for Android is the one exception (`rust_builder/`).
+  (`ErrorView`, `EmptyView`), formats (`kernoid_shell/app/format.dart`). PDFs and images are shown by its viewer (`kernoid_files`,
+  through `viewing.dart`). What it lacks is asked of kernoid, not copied; the key store for Android is the one exception
+  (`rust_builder/`).
 - **Pure:** no kinds of documents or rules built in – as in aktujo itself.
 - The same functions on every platform; mobile can do what desktop can.
 
 ## Licences
 
-- Everything here: **MIT**, an SPDX header in every own source file; REUSE checked in CI. `rust_builder/cargokit/` is
-  MIT OR Apache-2.0 (Matej Knopp), changed for an exact Rust version; Space Mono (`assets/fonts/`) OFL-1.1.
+- Everything here: **MIT**, an SPDX header in every own source file; REUSE checked in CI. Space Mono (`assets/fonts/`) OFL-1.1.
 - The app icons (`macos/…/AppIcon.appiconset/`, `ios/…/AppIcon.appiconset/`, `android/…/mipmap-*/ic_launcher.png`,
   `windows/runner/resources/app_icon.ico`) are copies of `apps/` in aktujo/brand under CC BY-ND 4.0 – update them by
   copying, never edit them here.
 - Dependencies stay permissive: `cargo deny` for Rust (`rust/deny.toml`).
+- The app brings the licences of what is in it: Flutter collects those of the Dart packages, `scripts/licenses.py` writes
+  those of the native library and of Space Mono as `licenses.toml` says – again after changing `rust/Cargo.lock`; CI
+  compares. What a crate builds from C (SQLCipher, OpenSSL) has to be named there by hand.
 
 ## Rules
 
@@ -60,15 +64,21 @@ The apps of aktujo – one Flutter app for macOS, iOS, Linux, Android and Window
 - `aktujo-service` comes from crates.io, exact, in the version of aktujo's release; kernoid's kit from git at a
   release's tag, `kernoid_bridge` in `rust/Cargo.toml` at the same one. Their crates are not held to the two weeks
   (`scripts/check-age.py`, `OWN`). To build against checkouts, README.md, Development; the `[patch]` belongs into
-  `.cargo/config.toml` at the root (cargokit does not see one in `rust/`).
+  `.cargo/config.toml` at the root.
 - The kit's packages refer to each other by path: `pubspec.yaml` names all of them in `dependency_overrides`.
-- Rust is pinned in `rust/rust-toolchain.toml`, and cargokit is told the same version in `rust/cargokit.yaml`. Put
-  `~/.cargo/bin` first on `PATH`: a Rust of Homebrew has no targets for iOS or Android.
+- `rust/` is built by a build hook, `rust_builder/hook/build.dart` (kernoid/kernoid, `docs/app-kit.md`): always optimised,
+  only for the processors falkOSS builds for, in `.dart_tool/hooks_runner/shared/aktujo_bridge/build/cargo`. Flags for Rust
+  go into `CARGO_ENCODED_RUSTFLAGS`; the hook does not see `RUSTFLAGS`.
+- Rust is pinned in `rust/rust-toolchain.toml`, which rustup reads only in `rust/`: run cargo there.
 - The key of the data folder is kept by kernoid's `KeyStore` (`packages/aktujo_documents/lib/src/opening.dart`) and
   handed to the workspace on opening. On macOS it is in the login keychain; on Android `KeyStorePlugin.java` in
   `rust_builder/` keeps it, a copy of `kernoid_native`'s that is updated by copying.
 - The native library holds one archive at a time: opening another folder closes the one before.
-- OpenSSL is built for SQLCipher; on Windows CI uses Strawberry Perl for it (`OPENSSL_SRC_PERL`).
+- OpenSSL is built for SQLCipher, configured with the Perl on the `PATH`.
+- On Android certificates are checked through the JVM, which the Rust side is handed before the first connection
+  (`MainActivity.kt`, `ProviderCore.kt`); the version of rustls-platform-verifier in `android/app/build.gradle.kts` has to
+  be that of `rust/Cargo.lock`, or Gradle stops.
+- Names of files come from whoever shares a space: `safeFileName` before one becomes a path.
 
 ## Checks
 

@@ -173,6 +173,9 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
   String get readingFailed => 'reading failed';
 
   @override
+  String get readingAgain => 'Read again';
+
+  @override
   String readingUnread(Object unread, Object pages) {
     return '$unread of $pages pages without text';
   }
@@ -214,6 +217,9 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
 
   @override
   String get settingsOcr => 'Reads pages without text (OCR)';
+
+  @override
+  String get settingsLicenses => 'Licences of what others made';
 
   @override
   String get theme => 'Colour scheme';
@@ -1095,6 +1101,9 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
   String get accountAskToBeAdded => 'Or ask an admin of a space to add you.';
 
   @override
+  String get accountNoSpaces => 'You are in no space yet. Ask an admin of a space to add you.';
+
+  @override
   String get accountSharing => 'People and rights';
 
   @override
@@ -1152,7 +1161,11 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
   String get text => 'Text';
 
   @override
-  String get noText => 'No text read yet.';
+  String get failedHint =>
+      'This document could not be read, so the search does not find its text. The file may be damaged, or need more than this device gives it.';
+
+  @override
+  String get noText => 'This document has no text that can be read here.';
 
   @override
   String get toBin => 'Into the bin';

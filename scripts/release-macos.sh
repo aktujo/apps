@@ -4,7 +4,8 @@
 #
 # Rust, C and Swift write the paths of source files into a program. Releases may be built on a Mac of our own, whose home
 # directory names a person: the app is built from the commit in a copy outside of it, with the packages and the crates
-# beside it, and Rust gets another name for it. Not with CFLAGS: OpenSSL writes those into the program. The archive is
+# beside it, and Rust gets another name for it, through CARGO_ENCODED_RUSTFLAGS: Dart hands a build hook only variables of
+# certain names, and RUSTFLAGS is none of them. Not with CFLAGS: OpenSSL writes those into the program. The archive is
 # refused if the home directory or the account is left. As kernoid's apps do it.
 set -euo pipefail
 
@@ -21,7 +22,8 @@ cd "$work/app"
 
 export PUB_CACHE="$work/pub"
 export CARGO_HOME="$work/cargo"
-export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$HOME=/home"
+unset RUSTFLAGS
+export CARGO_ENCODED_RUSTFLAGS="--remap-path-prefix=$HOME=/home"
 unset CFLAGS CXXFLAGS
 flutter=${FLUTTER:-flutter}
 "$flutter" pub get --enforce-lockfile
@@ -30,7 +32,7 @@ mkdir "$work/$name"
 cp -R LICENSE LICENSES README.md "$work/$name/"
 ditto build/macos/Build/Products/Release/aktujo.app "$work/$name/aktujo.app"
 # The home directory, and the account by itself as a word; GitHub's is called `runner`, which says nothing and is in
-# every Flutter app.
+# every Flutter app. What is found is not printed: the log is public.
 if left=$(cd "$work" && LC_ALL=C grep -rlaF "$HOME" "$name"); then
   echo "::error::these files name the home directory: $left" >&2
   exit 1

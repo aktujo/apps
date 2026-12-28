@@ -18,7 +18,29 @@ straightened, trimmed, grey or black and white (`aktujo-scan`). A space is expor
 shared from a phone – and read back in as a new space. Their page will be [aktujo.app](https://aktujo.app); until then
 the website is [aktujo.org](https://aktujo.org).
 
+A document opens in the app – PDFs drawn by [hayro](https://github.com/LaurenzV/hayro) in Rust, and images – or in another
+app of the system. The licences of everything in the app are in its settings.
+
 An archive of an earlier app is not read; its folder is left alone.
+
+## Files you did not make
+
+A file can be made to take all memory or endless time, and it may come from anyone who shares a space with you. aktujo's
+own programs read and draw each file in a process of its own that can be ended. An app cannot do that: iOS lets no app
+start a program, and the program of a Flutter app is Flutter's. So here
+
+- the text of a document is read **within the app**, one document after the other. A damaged file is an error and no more;
+  one made for it can still keep the reading busy – the documents after it then wait – or end the app. A document at which
+  the app ended three times is not read again until you ask for it (*Read again* on its page);
+- a PDF is shown with the limits of kernoid's kit: one page at a time, with a limit for memory, time and size. What goes
+  beyond is not shown, and the app goes on ([kernoid's app kit](https://github.com/kernoid/kernoid/blob/main/docs/app-kit.md));
+- images and the pages of a scan are drawn within the app, without a limit for time;
+- to be shown, a version is written – readable – into the app's temporary folder, and removed when you close it. What
+  another app was given is removed at the next start.
+
+What aktujo's program or its server has read is not read here again: in a space with files from people you do not trust, let
+one of them read first. More in aktujo's
+[Build it in](https://github.com/aktujo/aktujo/blob/main/docs/embedding.md#files-you-did-not-make).
 
 ## Layout
 
@@ -27,20 +49,21 @@ An archive of an earlier app is not read; its folder is left alone.
 | `lib/` | the app: kernoid's shell with aktujo's documents (`main.dart`), in aktujo's look (`brand.dart`) |
 | `packages/aktujo_documents/` | the documents as a feature for any app on kernoid's shell: the archive in Dart, opening it, the pages, their texts in English and German |
 | `rust/` | the app's one native library (`aktujo_bridge`): kernoid's bridge and the program `aktujo` – `src/archive.rs` translates `aktujo-service`, `src/program.rs` answers in JSON; a workspace of its own with exact, permissive dependencies |
-| `rust_builder/` | cargokit, which builds `rust/` for each platform, and the key store for Android |
+| `rust_builder/` | the build hook that builds `rust/` into the app on each platform, the licences of what is in it, and the key store for Android |
 | `integration_test/` | the app with its real Rust side, on a device |
 
 ## Development
 
-You need Flutter and Rust (the version in `rust/rust-toolchain.toml`). aktujo's crates come from crates.io, kernoid's kit
+You need Flutter and Rust through [rustup](https://rustup.rs), which takes the version in `rust/rust-toolchain.toml`; no
+CocoaPods, and on Linux `libgtk-3-dev`. aktujo's crates come from crates.io, kernoid's kit
 from its repository at a release's tag.
 
 To build against a checkout of aktujo instead, add a `.cargo/config.toml`, not tracked, with `[patch.crates-io]`
 entries for aktujo's crates; for a checkout of kernoid's kit, a `pubspec_overrides.yaml` here and in
-`packages/aktujo_documents/` that names its four packages by path.
+`packages/aktujo_documents/` that names its packages by path.
 
 The tests of synchronising run beside kernoid's own relay, as a program:
-`cargo install kernoid-relay --version 0.11.0 --locked --no-default-features --features program` – or name one with
+`cargo install kernoid-relay --version 0.12.0 --locked --no-default-features --features program` – or name one with
 `KERNOID_RELAY`.
 
 ```sh
@@ -48,15 +71,18 @@ flutter pub get
 flutter run -d macos                          # or ios, android, linux, windows
 scripts/l10n.py && (cd packages/aktujo_documents && flutter gen-l10n)    # after changing texts
 (cd rust && cargo fmt --check && cargo clippy --locked --all-targets -- -D warnings && cargo deny check)
-scripts/test-relay.sh cargo test --locked --manifest-path rust/Cargo.toml
-dart format --output=none --set-exit-if-changed lib integration_test test packages && flutter analyze
+(cd rust && ../scripts/test-relay.sh cargo test --locked)
+scripts/licenses.py                           # after changing rust/Cargo.lock
+dart format --output=none --set-exit-if-changed lib integration_test test packages rust_builder/hook && flutter analyze
 (cd packages/aktujo_documents && flutter test)
 # The app on this machine, with a relay beside it for the test of synchronising (skipped without one):
 scripts/test-relay.sh sh -c 'flutter test integration_test -d macos --dart-define=AKTUJO_TEST_RELAY=$AKTUJO_TEST_RELAY \
   --dart-define=AKTUJO_TEST_FOUNDING_KEY=$AKTUJO_TEST_FOUNDING_KEY'
+# The same tests in the app as it is released, optimised; the results are printed, and the app stays open:
+flutter build macos --release -t integration_test/app_test.dart && build/macos/Build/Products/Release/aktujo.app/Contents/MacOS/aktujo
 # The same tests without a window – on a locked screen macOS draws none, and the tests above wait for ever. The Rust
 # side is real, the app as it is built is not checked (on Linux the library ends in .so):
-cargo build --locked --manifest-path rust/Cargo.toml
+(cd rust && cargo build --locked)
 scripts/test-relay.sh sh -c 'flutter test test --dart-define=AKTUJO_TEST_RELAY=$AKTUJO_TEST_RELAY \
   --dart-define=AKTUJO_TEST_FOUNDING_KEY=$AKTUJO_TEST_FOUNDING_KEY \
   --dart-define=AKTUJO_LIBRARY=$PWD/rust/target/debug/libaktujo_bridge.dylib'
@@ -73,8 +99,7 @@ signed by a developer account; iOS and the app stores are **OPEN**.
 ## Licence
 
 [MIT](LICENSE), so the apps can be published in the app stores; an SPDX header in every source file
-([REUSE](https://reuse.software)). Cargokit (`rust_builder/cargokit/`) is MIT OR Apache-2.0; Space Mono is
-OFL-1.1; the app icons are copies from [aktujo/brand](https://github.com/aktujo/brand) under CC BY-ND 4.0. The brand
+([REUSE](https://reuse.software)). Space Mono is OFL-1.1; the app icons are copies from [aktujo/brand](https://github.com/aktujo/brand) under CC BY-ND 4.0. The brand
 (name, logo, marks) is not covered by any licence. Contributing: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 © 2026 falkOSS – Falcon Lake Open Source Software gUG (haftungsbeschränkt) i. G. and the aktujo contributors

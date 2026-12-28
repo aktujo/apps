@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MIT
-# The app's one native library: the crate rust/ (aktujo_bridge, on kernoid_bridge), built for every platform with
-# cargokit (cargokit/, MIT OR Apache-2.0) – and on Android the system's key store (Java), as kernoid_native has it.
+# The app's one native library: a build hook (hook/build.dart) that builds the crate rust/ (aktujo_bridge, on
+# kernoid_bridge) into the app on every platform – and on Android the system's key store (Java), as kernoid_native has it.
 name: aktujo_bridge
 description: "aktujo's native library: the crate of rust/, built for every platform"
-version: 0.6.0
+version: 0.9.0
 publish_to: 'none'
 
 environment:
@@ -13,22 +13,23 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  # What the hook builds with (package:kernoid_bridge/build.dart).
+  kernoid_bridge:
+    git:
+      url: https://github.com/kernoid/kernoid
+      ref: v0.12.0
+      path: kit/flutter/kernoid_bridge
 
 dev_dependencies:
   flutter_lints: 6.0.0
 
 flutter:
+  # The licences of what is in the library: Flutter puts them among those the app shows (scripts/licenses.py).
+  licenses:
+    - licenses/rust.txt
   plugin:
     platforms:
+      # The key store kernoid_shell's KeyStore talks to (android/src/main/java).
       android:
-        ffiPlugin: true
         package: dev.aktujo.aktujo_bridge
         pluginClass: KeyStorePlugin
-      ios:
-        ffiPlugin: true
-      linux:
-        ffiPlugin: true
-      macos:
-        ffiPlugin: true
-      windows:
-        ffiPlugin: true

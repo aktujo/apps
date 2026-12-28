@@ -8,11 +8,14 @@
 // The app needs a window that is drawn: on a locked screen macOS draws none, and the tests wait for ever. Without a
 // window they run in Flutter's test program, with the same Rust side built for this machine (README.md, Development):
 // `--dart-define=AKTUJO_LIBRARY=<the library>`. That checks the pages and the archive, not the app as it is built.
+import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
 import 'package:aktujo/brand.dart';
 import 'package:aktujo_documents/aktujo_documents.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart' show ExternalLibrary;
@@ -20,6 +23,7 @@ import 'package:kernoid_bridge/load.dart';
 import 'package:kernoid_l10n/l10n/app_localizations.dart';
 import 'package:kernoid_shell/kernoid_shell.dart';
 import 'package:kernoid_ui/ui.dart';
+import 'package:path_provider/path_provider.dart';
 
 const testRelay = String.fromEnvironment('AKTUJO_TEST_RELAY');
 const testFoundingKey = String.fromEnvironment('AKTUJO_TEST_FOUNDING_KEY');
@@ -57,8 +61,25 @@ Finder icon(String tooltip) => find.byWidgetPredicate((w) => w is KIconButton &&
 Future<void> enter(WidgetTester tester, String field, String text) async {
   await waitFor(tester, key(field));
   await tester.ensureVisible(key(field));
-  await tester.enterText(find.descendant(of: key(field), matching: find.byType(EditableText)), text);
+  final editable = find.descendant(of: key(field), matching: find.byType(EditableText));
+  if (kReleaseMode) {
+    // Flutter takes text from a test only in debug builds: here it goes to the field itself.
+    tester.widget<EditableText>(editable).controller.text = text;
+  } else {
+    await tester.enterText(editable, text);
+  }
   await tester.pump(const Duration(milliseconds: 100));
+}
+
+/// Ends typing in the kit's own field below a key, as the keyboard's "done" does.
+Future<void> submit(WidgetTester tester, String field) async {
+  final editable = find.descendant(of: key(field), matching: find.byType(EditableText));
+  if (kReleaseMode) {
+    final typed = tester.widget<EditableText>(editable);
+    typed.onSubmitted!(typed.controller.text);
+  } else {
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+  }
 }
 
 /// One page in aktujo's look, in English.
@@ -104,6 +125,51 @@ String lease(Directory folder, [String name = 'Lease 2026.pdf']) {
   return file.path;
 }
 
+/// A PDF of one page, A6, that says [words] – made here, so that no file has to lie beside the tests.
+String letter(Directory folder, String name, String words) {
+  final page = 'BT /F1 24 Tf 30 300 Td ($words) Tj ET';
+  final objects = [
+    '<< /Type /Catalog /Pages 2 0 R >>',
+    '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+    '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 298 420] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+    '<< /Length ${page.length} >>\nstream\n$page\nendstream',
+    '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+  ];
+  final pdf = StringBuffer('%PDF-1.4\n');
+  final places = <int>[];
+  for (final (i, object) in objects.indexed) {
+    places.add(pdf.length);
+    pdf.write('${i + 1} 0 obj\n$object\nendobj\n');
+  }
+  final table = pdf.length;
+  pdf.write('xref\n0 ${objects.length + 1}\n0000000000 65535 f \n');
+  for (final place in places) {
+    pdf.write('${'$place'.padLeft(10, '0')} 00000 n \n');
+  }
+  pdf.write('trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n$table\n%%EOF\n');
+  final file = File('${folder.path}/$name')..writeAsStringSync('$pdf', encoding: latin1);
+  return file.path;
+}
+
+/// Waits until the PDF's first page is drawn in the viewer, and fails where it is empty: all of one colour.
+Future<void> pageDrawn(WidgetTester tester) async {
+  final page = find.descendant(of: key('viewer-pdf'), matching: find.byType(RawImage));
+  await waitFor(tester, page, seconds: 60);
+  final pixels = (await tester.runAsync(() => tester.widget<RawImage>(page.first).image!.toByteData()))!;
+  final colours = pixels.buffer.asUint32List(pixels.offsetInBytes, pixels.lengthInBytes ~/ 4);
+  expect(colours.any((colour) => colour != colours.first), isTrue, reason: 'the first page is empty');
+}
+
+/// The licences the app was built with. Flutter reads them by itself, but not in a test (`initLicenses` of its binding).
+Stream<LicenseEntry> builtLicenses() async* {
+  final packed = await rootBundle.load('NOTICES.Z');
+  final all = utf8.decode(gzip.decode(packed.buffer.asUint8List(packed.offsetInBytes, packed.lengthInBytes)));
+  for (final part in all.split('\n${'-' * 80}\n')) {
+    final split = part.indexOf('\n\n');
+    if (split > 0) yield LicenseEntryWithLineBreaks(part.substring(0, split).split('\n'), part.substring(split + 2));
+  }
+}
+
 /// The spaces and folders: beside the documents, or on a page of their own in a narrow window.
 Future<void> showSpaces(WidgetTester tester) async {
   if (icon('Spaces and folders').evaluate().isNotEmpty) await tap(tester, icon('Spaces and folders'));
@@ -112,9 +178,15 @@ Future<void> showSpaces(WidgetTester tester) async {
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
 
-  setUpAll(
-    () => library.isEmpty ? loadKernoid(library: 'aktujo_bridge') : loadKernoidFrom(ExternalLibrary.open(library)),
-  );
+  setUpAll(() async {
+    if (library.isEmpty) return loadKernoid(library: 'aktujo_bridge');
+    // Without the app there are no plugins: the viewer asks for the folder of temporary files.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('plugins.flutter.io/path_provider'),
+      (call) async => call.method == 'getTemporaryDirectory' ? Directory.systemTemp.path : null,
+    );
+    await loadKernoidFrom(ExternalLibrary.open(library));
+  });
 
   testWidgets('the app opens its archive in the shell, before anyone signs in', (tester) async {
     final folder = await Directory.systemTemp.createTemp('aktujo-app-shell');
@@ -171,7 +243,7 @@ void main() {
       await tap(tester, find.text('Lease 2026'));
       await waitFor(tester, find.text('Lease 2026.pdf'));
       await enter(tester, 'file-into', 'Flat');
-      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await submit(tester, 'file-into');
       await waitFor(tester, find.widgetWithText(KChip, 'Flat'));
       await tap(tester, icon('Into the bin'));
       await waitFor(tester, icon('Out of the bin'));
@@ -213,6 +285,72 @@ void main() {
       final again = await openArchive(folder: '${folder.path}/data', keyName: 'aktujo.test.found');
       expect((await again.spaces()).single.trashed, 1);
     });
+  });
+
+  testWidgets('a PDF is found by its text and shown, and the copy the viewer read is removed', (tester) async {
+    await withArchive('view', (archive, folder) async {
+      final file = letter(folder, 'Letter.pdf', 'The heating is repaired on Monday');
+      final space = await archive.foundSpace(name: 'Home');
+      await tester.pumpWidget(app(DocumentsPage(archive: archive, pickFiles: () async => [file])));
+      await tap(tester, find.text('Add files'));
+      await waitFor(tester, find.text('Letter'));
+      // Read in the background, then found by a word that is only in its text.
+      final end = DateTime.now().add(const Duration(seconds: 60));
+      while ((await archive.documents(space: space)).single.reading != 'done' && DateTime.now().isBefore(end)) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      await enter(tester, 'search', 'nowhere');
+      await waitFor(tester, find.text('Nothing found'));
+      await enter(tester, 'search', 'heating');
+      await tap(tester, find.text('Letter'));
+      await waitFor(tester, find.textContaining('repaired on Monday'));
+
+      await tap(tester, key('version-1'));
+      await waitFor(tester, key('viewer'));
+      await pageDrawn(tester);
+      final viewed = Directory('${(await getTemporaryDirectory()).path}/kernoid-view');
+      Iterable<String> copies() => viewed.existsSync()
+          ? viewed.listSync(recursive: true).whereType<File>().map((f) => f.path).where((p) => p.endsWith('Letter.pdf'))
+          : const [];
+      expect(copies(), hasLength(1));
+      await tap(tester, key('back'));
+      final gone = DateTime.now().add(const Duration(seconds: 10));
+      while (copies().isNotEmpty && DateTime.now().isBefore(gone)) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(copies(), isEmpty, reason: 'the readable copy goes with the viewer');
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  testWidgets('a document that could not be read says so and is read again when asked', (tester) async {
+    await withArchive('again', (archive, folder) async {
+      final space = await archive.foundSpace(name: 'Home');
+      await archive.addFiles(space: space, paths: [lease(folder, 'Broken.pdf')]);
+      await tester.pumpWidget(app(DocumentsPage(archive: archive)));
+      await waitFor(tester, find.textContaining('could not be read'), seconds: 60);
+      await tap(tester, find.text('Broken'));
+      await tap(tester, find.text('Read again'));
+      // The file is no better: it says so again, and the viewer that it cannot show it.
+      await waitFor(tester, key('read-again'), seconds: 60);
+      await tap(tester, key('version-1'));
+      await waitFor(tester, key('viewer'));
+      await waitFor(tester, find.text('This file cannot be shown here.'), seconds: 60);
+      await tap(tester, key('back'));
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  testWidgets('the licences of what is in the app are in it', (tester) async {
+    final names = <String>{};
+    await tester.runAsync(() async {
+      await for (final entry in builtLicenses()) {
+        names.addAll(entry.packages);
+      }
+    });
+    // The native library's (rust_builder/), the fonts', a Dart package's.
+    expect(names, containsAll(['SQLCipher', 'OpenSSL', 'hayro', "Rust's standard library", 'Space Mono', 'IBM Plex']));
+    expect(names, contains('file_selector'));
   });
 
   testWidgets('sync is offered, and a relay that does not answer or a wrong invitation is said so', (tester) async {

@@ -76,6 +76,7 @@
   "readingReading": "being read",
   "readingDone": "read",
   "readingFailed": "reading failed",
+  "readingAgain": "Read again",
   "readingUnread": "{unread} of {pages} pages without text",
   "@readingUnread": {
     "placeholders": {
@@ -100,6 +101,7 @@
   "settingsVersion": "Version",
   "settingsDevice": "Device",
   "settingsOcr": "Reads pages without text (OCR)",
+  "settingsLicenses": "Licences of what others made",
   "theme": "Colour scheme",
   "themeAuto": "Like the system",
   "themeLight": "Light",
@@ -548,6 +550,7 @@
   "accountOpen": "Open it",
   "accountSignOut": "Sign out",
   "accountAskToBeAdded": "Or ask an admin of a space to add you.",
+  "accountNoSpaces": "You are in no space yet. Ask an admin of a space to add you.",
   "accountSharing": "People and rights",
   "accountReadOnly": "You may only read in this space.",
   "accountYou": "you",
@@ -575,7 +578,8 @@
   "reading": "is being read",
   "failed": "could not be read",
   "text": "Text",
-  "noText": "No text read yet.",
+  "failedHint": "This document could not be read, so the search does not find its text. The file may be damaged, or need more than this device gives it.",
+  "noText": "This document has no text that can be read here.",
   "toBin": "Into the bin",
   "fromBin": "Out of the bin",
   "syncHint": "Keep this space in step with your other devices – and share it with other people – through a relay: a kernoid that you, or someone you trust, runs. Everything is end-to-end encrypted: the relay sees nothing.",

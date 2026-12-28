@@ -62,6 +62,10 @@ class Archive {
   Future<Uint8List> original({required String space, required String document, required int number}) =>
       _bytes('original', {'space': space, 'document': document, 'number': number});
 
+  /// Reads a document that could not be read once more, in the background.
+  Future<void> readAgain({required String space, required String document}) =>
+      _call('read_again', {'space': space, 'document': document});
+
   Future<void> setTitle({required String space, required String document, required String title}) =>
       _call('set_title', {'space': space, 'document': document, 'title': title});
 

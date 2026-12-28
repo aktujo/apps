@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import 'package:kernoid_bridge/kernoid_bridge.dart';
+import 'package:kernoid_files/viewer.dart' show clearViewed;
 import 'package:kernoid_l10n/l10n/app_localizations.dart';
 import 'package:kernoid_shell/kernoid_shell.dart';
 import 'package:kernoid_shell/widgets/states.dart';
@@ -51,6 +52,8 @@ class DocumentsFeature extends KFeature {
   /// Opens the archive with the app, whatever page is shown: it reads and synchronises in the background from then on.
   KFeatureSession _start() {
     _open().ignore();
+    // Copies of documents another app was given the last time.
+    clearViewed().ignore();
     return KFeatureSession();
   }
 

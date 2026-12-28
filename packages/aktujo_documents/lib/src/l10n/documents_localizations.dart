@@ -398,6 +398,12 @@ abstract class DocumentsLocalizations {
   /// **'reading failed'**
   String get readingFailed;
 
+  /// No description provided for @readingAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Read again'**
+  String get readingAgain;
+
   /// No description provided for @readingUnread.
   ///
   /// In en, this message translates to:
@@ -475,6 +481,12 @@ abstract class DocumentsLocalizations {
   /// In en, this message translates to:
   /// **'Reads pages without text (OCR)'**
   String get settingsOcr;
+
+  /// No description provided for @settingsLicenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Licences of what others made'**
+  String get settingsLicenses;
 
   /// No description provided for @theme.
   ///
@@ -2054,6 +2066,12 @@ abstract class DocumentsLocalizations {
   /// **'Or ask an admin of a space to add you.'**
   String get accountAskToBeAdded;
 
+  /// No description provided for @accountNoSpaces.
+  ///
+  /// In en, this message translates to:
+  /// **'You are in no space yet. Ask an admin of a space to add you.'**
+  String get accountNoSpaces;
+
   /// No description provided for @accountSharing.
   ///
   /// In en, this message translates to:
@@ -2156,10 +2174,16 @@ abstract class DocumentsLocalizations {
   /// **'Text'**
   String get text;
 
+  /// No description provided for @failedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This document could not be read, so the search does not find its text. The file may be damaged, or need more than this device gives it.'**
+  String get failedHint;
+
   /// No description provided for @noText.
   ///
   /// In en, this message translates to:
-  /// **'No text read yet.'**
+  /// **'This document has no text that can be read here.'**
   String get noText;
 
   /// No description provided for @toBin.

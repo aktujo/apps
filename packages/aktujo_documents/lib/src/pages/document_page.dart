@@ -1,4 +1,6 @@
 // SPDX-License-Identifier: MIT
+import 'dart:async';
+
 import 'package:kernoid_l10n/l10n/app_localizations.dart';
 import 'package:kernoid_shell/app/format.dart';
 import 'package:kernoid_shell/widgets/states.dart';
@@ -8,6 +10,7 @@ import '../archive.dart';
 import '../l10n/documents_localizations.dart';
 import '../ui/dialogs.dart';
 import '../ui/parts.dart';
+import '../viewing.dart';
 
 /// A document: its title, folders, kind, fields, versions and the text read from it; into the bin and out again.
 class DocumentPage extends StatefulWidget {
@@ -26,6 +29,7 @@ class _DocumentPageState extends State<DocumentPage> {
   List<KindItem> _kinds = [];
   Object? _failure;
   final _folder = TextEditingController();
+  Timer? _refresh;
 
   Archive get _archive => widget.archive;
 
@@ -33,10 +37,15 @@ class _DocumentPageState extends State<DocumentPage> {
   void initState() {
     super.initState();
     _run(() async {});
+    // What is read in the background shows as it is done.
+    _refresh = Timer.periodic(const Duration(seconds: 2), (_) {
+      if (const {'waiting', 'reading'}.contains(_detail?.item.reading)) _run(() async {});
+    });
   }
 
   @override
   void dispose() {
+    _refresh?.cancel();
     _folder.dispose();
     super.dispose();
   }
@@ -216,20 +225,49 @@ class _DocumentPageState extends State<DocumentPage> {
               children: [
                 for (final version in detail.versions)
                   KListRow(
+                    key: ValueKey('version-${version.number}'),
                     dense: true,
                     leading: Muted('v${version.number}'),
                     title: Text(version.name),
                     subtitle: Text('${version.mediaType} · ${bytes(version.size)}'),
+                    trailing: Icon(KIcons.eye, size: 15, color: context.k.muted),
+                    onTap: () => viewVersion(
+                      context,
+                      _archive,
+                      space: widget.space,
+                      document: widget.document,
+                      version: version,
+                    ),
                   ),
               ],
             ),
           ),
           KSection(
             title: l.text,
-            child: KSelectable.text(
-              detail.text.isEmpty ? l.noText : detail.text,
-              style: KText.body(context.k).copyWith(fontSize: 14),
-            ),
+            child: detail.text.isEmpty && item.reading == 'failed'
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Problem(l.failedHint),
+                      const SizedBox(height: 12),
+                      KButton(
+                        key: const ValueKey('read-again'),
+                        label: l.readingAgain,
+                        icon: KIcons.refreshCw,
+                        onPressed: () => _run(() => _archive.readAgain(space: widget.space, document: widget.document)),
+                      ),
+                    ],
+                  )
+                : KSelectable.text(
+                    detail.text.isNotEmpty
+                        ? detail.text
+                        : switch (item.reading) {
+                            'waiting' => l.readingWaiting,
+                            'reading' => l.readingReading,
+                            _ => l.noText,
+                          },
+                    style: KText.body(context.k).copyWith(fontSize: 14),
+                  ),
           ),
         ],
       ),

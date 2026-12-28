@@ -13,4 +13,3 @@ analyzer:
     - macos/**
     - linux/**
     - packages/aktujo_documents/lib/src/l10n/documents_localizations*.dart
-    - rust_builder/cargokit/**
