@@ -4,3 +4,8 @@
 # writes the index of an archive itself. What the environment says goes before this.
 [env]
 RANLIB_aarch64_linux_android = "true"
+
+# kernoid's bridge is a library for Dart, too, and is linked on its way into ours. The hook tells the linker which Android
+# only for ours; without it clang finds none of the system's libraries. The version is `minSdk` in android/app/build.gradle.kts.
+[target.aarch64-linux-android]
+rustflags = ["-Clink-arg=--target=aarch64-linux-android33"]
