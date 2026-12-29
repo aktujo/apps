@@ -1543,9 +1543,13 @@ mod tests {
             }
         };
         assert_eq!(settled(), "failed");
-        // Asked for before the reader comes to it, it waits.
-        archive.lock().read_again(&space_id(&space).unwrap(), &document_id(&id).unwrap()).unwrap();
-        assert_eq!(archive.document(space.clone(), id.clone()).unwrap().item.reading, "waiting");
+        // Until the reader comes to it, it waits: the reader takes it with the workspace, which is held here meanwhile.
+        {
+            let (space, id) = (space_id(&space).unwrap(), document_id(&id).unwrap());
+            let mut workspace = archive.lock();
+            workspace.read_again(&space, &id).unwrap();
+            assert_eq!(reading_name(workspace.read_state(&space, &id).unwrap()), "waiting");
+        }
         archive.read_again(space.clone(), id.clone()).unwrap();
         assert_eq!(settled(), "failed", "read once more, and no better");
         assert!(archive.read_again(space.clone(), "nothing".into()).is_err());
