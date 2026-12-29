@@ -9,6 +9,7 @@
   "failed": "konnte nicht gelesen werden",
   "text": "Text",
   "failedHint": "Dieses Dokument konnte nicht gelesen werden; die Suche findet seinen Text deshalb nicht. Die Datei ist vielleicht beschädigt oder braucht mehr, als dieses Gerät ihr gibt.",
+  "skippedHint": "Der Text dieses Dokuments soll nicht gelesen werden; die Suche findet es über Titel, Art und Felder.",
   "noText": "Dieses Dokument hat keinen Text, der sich hier lesen lässt.",
   "toBin": "In den Papierkorb",
   "fromBin": "Aus dem Papierkorb",

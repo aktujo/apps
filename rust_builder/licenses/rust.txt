@@ -8447,9 +8447,7 @@ windows-result
 windows-strings
 windows-sys
 windows-sys-0.61.2 (in Rust's standard library)
-windows-targets
 windows-threading
-windows_x86_64_msvc
 
     MIT License
 

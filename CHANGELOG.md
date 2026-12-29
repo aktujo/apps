@@ -3,14 +3,15 @@
 
 What changes from release to release of aktujo's apps, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org).
-0.9.0 is the first release: the versions before it stood in the files only.
+The apps share aktujo's version numbers: apps 0.10.x belong to aktujo 0.10.x. 0.10.0 is the first release; the versions before it
+stood in the files only.
 
 ## [Unreleased]
 
-## [0.9.0] – 2026-12-28
+## [0.10.0] – 2026-12-29
 
 The first release: the app for macOS, Linux, Android and Windows, in English and German – an archive on the device,
-end-to-end encrypted, on aktujo 0.9 and kernoid 0.12. It builds for iOS as well, but there is no package: iOS installs
+end-to-end encrypted, on aktujo 0.10 and kernoid 0.12. It builds for iOS as well, but there is no package: iOS installs
 only what is signed. An archive of the app before 0.6.0 is not read; its folder is left alone.
 
 ### Added
@@ -23,12 +24,15 @@ only what is signed. An archive of the app before 0.6.0 is not read; its folder 
 - A document opens in the app: PDFs, drawn by hayro in Rust, and images; anything else in another app of the system.
 - A document that could not be read says so, and is read once more when you ask for it: “Read again”. One at which the app
   ended three times is not read again by itself.
+- A document that another program added as one not to be read says so; “Read again” has it read after all.
 - The licences of what others made and is in the app, in its settings.
 - Packages of a release for macOS, Windows, Linux (x64, arm64) and Android, not signed by a developer account – for
   testing.
 
 ### Changed
 
+- In a large space a change no longer asks the relay about every document. What others wrote comes once a minute, or when you
+  synchronise.
 - On macOS the app is built for Apple silicon only.
 - Linux no longer needs WebKitGTK.
 - Building: a build hook of Dart's builds the Rust side; cargokit and CocoaPods are gone.

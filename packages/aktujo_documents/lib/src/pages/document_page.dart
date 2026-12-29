@@ -244,11 +244,14 @@ class _DocumentPageState extends State<DocumentPage> {
           ),
           KSection(
             title: l.text,
-            child: detail.text.isEmpty && item.reading == 'failed'
+            child: detail.text.isEmpty && const {'failed', 'skipped'}.contains(item.reading)
                 ? Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Problem(l.failedHint),
+                      if (item.reading == 'failed')
+                        Problem(l.failedHint)
+                      else
+                        Text(l.skippedHint, style: KText.body(context.k)),
                       const SizedBox(height: 12),
                       KButton(
                         key: const ValueKey('read-again'),

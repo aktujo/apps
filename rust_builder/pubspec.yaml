@@ -3,7 +3,7 @@
 # kernoid_bridge) into the app on every platform – and on Android the system's key store (Java), as kernoid_native has it.
 name: aktujo_bridge
 description: "aktujo's native library: the crate of rust/, built for every platform"
-version: 0.9.0
+version: 0.10.0
 publish_to: 'none'
 
 environment:

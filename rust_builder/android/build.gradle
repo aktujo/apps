@@ -1,7 +1,7 @@
 // Android's key store (KeyStorePlugin.java); the Rust library is built by hook/build.dart.
 
 group 'dev.aktujo.aktujo_bridge'
-version '0.9.0'
+version '0.10.0'
 
 buildscript {
     repositories {

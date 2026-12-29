@@ -359,7 +359,7 @@ class DocumentItem {
   final String? kind;
   final List<FolderItem> folders;
 
-  /// `waiting`, `reading`, `done` or `failed`.
+  /// `waiting`, `reading`, `done`, `failed` or `skipped` (not to be read).
   final String reading;
   final bool trashed;
 

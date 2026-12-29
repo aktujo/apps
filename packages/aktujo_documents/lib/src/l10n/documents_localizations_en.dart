@@ -173,6 +173,9 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
   String get readingFailed => 'reading failed';
 
   @override
+  String get readingSkipped => 'not to be read';
+
+  @override
   String get readingAgain => 'Read again';
 
   @override
@@ -1163,6 +1166,10 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
   @override
   String get failedHint =>
       'This document could not be read, so the search does not find its text. The file may be damaged, or need more than this device gives it.';
+
+  @override
+  String get skippedHint =>
+      'The text of this document is not to be read; the search finds it by its title, kind and fields.';
 
   @override
   String get noText => 'This document has no text that can be read here.';

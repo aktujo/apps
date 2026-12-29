@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: MIT
-# Whether the checkout can be released as a version: `scripts/release-check.sh 0.7.0`. Says everything that is wrong,
+# Whether the checkout can be released as a version: `scripts/release-check.sh 0.10.0`. Says everything that is wrong,
 # changes nothing. The job `candidate` of .github/workflows/release.yml runs it before anybody is asked to approve.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 version=${1:-}
 if ! [[ $version =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
-  echo "usage: scripts/release-check.sh <version>, e.g. 0.7.0" >&2
+  echo "usage: scripts/release-check.sh <version>, e.g. 0.10.0" >&2
   exit 2
 fi
 
@@ -40,6 +40,14 @@ for file in pubspec.yaml packages/aktujo_documents/pubspec.yaml rust_builder/pub
   refs=$(sed -n 's/^ *ref: *//p' "$file" | sort -u)
   [ "$refs" = "$kit" ] || problem "$file" "has kernoid's kit at ${refs//$'\n'/, }, rust/Cargo.toml at $kit"
 done
+
+# The apps share aktujo's version numbers: the first two places are those of the aktujo they are built on, the third is its
+# own or a later one, for a correction of the apps alone.
+aktujo=$(sed -n 's/^aktujo-service = .*version = "=\([^"]*\)".*/\1/p' rust/Cargo.toml)
+own=${version%%-*}
+if [ "${own%.*}" != "${aktujo%.*}" ] || [ "${own##*.}" -lt "${aktujo##*.}" ]; then
+  problem rust/Cargo.toml "is on aktujo ${aktujo:-(none)}, which $version does not belong to"
+fi
 
 # The version has its section in the changelog, the newest, with the day of the release and something in it.
 heading=$(grep '^## ' CHANGELOG.md | grep -v -m 1 '^## \[Unreleased\]' || true)

@@ -398,6 +398,12 @@ abstract class DocumentsLocalizations {
   /// **'reading failed'**
   String get readingFailed;
 
+  /// No description provided for @readingSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'not to be read'**
+  String get readingSkipped;
+
   /// No description provided for @readingAgain.
   ///
   /// In en, this message translates to:
@@ -2179,6 +2185,12 @@ abstract class DocumentsLocalizations {
   /// In en, this message translates to:
   /// **'This document could not be read, so the search does not find its text. The file may be damaged, or need more than this device gives it.'**
   String get failedHint;
+
+  /// No description provided for @skippedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The text of this document is not to be read; the search finds it by its title, kind and fields.'**
+  String get skippedHint;
 
   /// No description provided for @noText.
   ///

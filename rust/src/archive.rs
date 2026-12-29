@@ -25,7 +25,7 @@ use aktujo_service::{
 use kernoid_codec::hex;
 use serde::{Deserialize, Serialize};
 
-/// How often synchronised spaces are synchronised, besides after every change.
+/// How often synchronised spaces ask for what others wrote; what is written here is sent at once.
 const SYNC_EVERY: Duration = Duration::from_secs(60);
 
 /// The key of one data folder: the one handed over, or the one made for a new folder.
@@ -200,7 +200,7 @@ pub struct DocumentItem {
     pub kind: Option<String>,
     /// The folders it is filed in, by name.
     pub folders: Vec<FolderItem>,
-    /// `waiting`, `reading`, `done` or `failed`.
+    /// `waiting`, `reading`, `done`, `failed` or `skipped` (not to be read).
     pub reading: String,
     pub trashed: bool,
     /// Where the words looked for were found.
@@ -516,6 +516,7 @@ fn reading_name(state: ReadState) -> String {
         ReadState::Reading => "reading",
         ReadState::Done => "done",
         ReadState::Failed => "failed",
+        ReadState::Skipped => "skipped",
     }
     .into()
 }
@@ -554,7 +555,13 @@ impl Archive {
         self.workspace.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
     }
 
-    /// After a change: what is new is sent at once to the relay of a synchronised space.
+    /// After a change to documents or their kinds: brings to the relay what did not get there with it. What others wrote
+    /// comes with the next synchronisation (`SYNC_EVERY`).
+    fn written(&self) {
+        self.syncer.written();
+    }
+
+    /// After a change to who is there: synchronises all.
     fn changed(&self) {
         self.syncer.wake();
     }
@@ -651,7 +658,7 @@ impl Archive {
             new += u32::from(added.map_err(|e| e.to_string())?.new);
         }
         self.worker.wake();
-        self.changed();
+        self.written();
         Ok(new)
     }
 
@@ -712,7 +719,8 @@ impl Archive {
         })
     }
 
-    /// Reads a document that could not be read once more, in the background. One that was read stays as it is.
+    /// Reads a document that could not be read once more, in the background, or one that was not to be read after all. One
+    /// that was read stays as it is.
     pub fn read_again(&self, space: String, document: String) -> Result<(), String> {
         let (space, id) = (space_id(&space)?, document_id(&document)?);
         self.lock().read_again(&space, &id).map_err(|e| e.to_string())?;
@@ -733,7 +741,7 @@ impl Archive {
     pub fn set_title(&self, space: String, document: String, title: String) -> Result<(), String> {
         let (space, id) = (space_id(&space)?, document_id(&document)?);
         self.lock().set_title(&space, &id, &title).map_err(|e| e.to_string())?;
-        self.changed();
+        self.written();
         Ok(())
     }
 
@@ -754,7 +762,7 @@ impl Archive {
         let folder = workspace.folder_named(&space, &folder).map_err(|e| e.to_string())?;
         workspace.file(&space, &id, &folder).map_err(|e| e.to_string())?;
         drop(workspace);
-        self.changed();
+        self.written();
         Ok(())
     }
 
@@ -762,7 +770,7 @@ impl Archive {
     pub fn unfile(&self, space: String, document: String, folder: String) -> Result<(), String> {
         let (space, id) = (space_id(&space)?, document_id(&document)?);
         self.lock().unfile(&space, &id, &folder_id(&folder)?).map_err(|e| e.to_string())?;
-        self.changed();
+        self.written();
         Ok(())
     }
 
@@ -770,7 +778,7 @@ impl Archive {
     pub fn rename_folder(&self, space: String, folder: String, name: String) -> Result<(), String> {
         let space = space_id(&space)?;
         self.lock().rename_folder(&space, &folder_id(&folder)?, &name).map_err(|e| e.to_string())?;
-        self.changed();
+        self.written();
         Ok(())
     }
 
@@ -778,7 +786,7 @@ impl Archive {
     pub fn remove_folder(&self, space: String, folder: String) -> Result<(), String> {
         let space = space_id(&space)?;
         self.lock().remove_folder(&space, &folder_id(&folder)?).map_err(|e| e.to_string())?;
-        self.changed();
+        self.written();
         Ok(())
     }
 
@@ -789,7 +797,7 @@ impl Archive {
         let result = if trashed { workspace.trash(&space, &id) } else { workspace.restore(&space, &id) };
         result.map_err(|e| e.to_string())?;
         drop(workspace);
-        self.changed();
+        self.written();
         Ok(())
     }
 
@@ -818,7 +826,7 @@ impl Archive {
         let new_file = NewFile { name: &name, media_type: written.media_type, bytes: &written.bytes };
         let added = self.lock().add_document(&space, new_file).map_err(|e| e.to_string())?;
         self.worker.wake();
-        self.changed();
+        self.written();
         Ok(added.document.to_string())
     }
 
@@ -864,7 +872,7 @@ impl Archive {
         let mut files = ZipFiles::open(std::io::BufReader::new(file)).map_err(|e| e.to_string())?;
         let imported = import(&self.workspace, &mut files, optional(name).as_deref()).map_err(|e| e.to_string())?;
         self.worker.wake();
-        self.changed();
+        self.written();
         Ok(ImportItem {
             space: imported.space.to_string(),
             kinds: imported.kinds as u32,
@@ -970,7 +978,7 @@ impl Archive {
     pub fn set_kind(&self, space: String, document: String, kind: Option<String>) -> Result<(), String> {
         let (space, id) = (space_id(&space)?, document_id(&document)?);
         self.lock().set_kind(&space, &id, kind.as_deref()).map_err(|e| e.to_string())?;
-        self.changed();
+        self.written();
         Ok(())
     }
 
@@ -991,7 +999,7 @@ impl Archive {
             workspace.set_field(&space, &id, &key, value).map_err(|e| e.to_string())?;
         }
         drop(workspace);
-        self.changed();
+        self.written();
         Ok(())
     }
 
@@ -1011,7 +1019,7 @@ impl Archive {
             }
         }
         drop(workspace);
-        self.changed();
+        self.written();
         Ok(())
     }
 
@@ -1062,7 +1070,7 @@ impl Archive {
         change(&mut definition)?;
         workspace.define_kind(&space, definition).map_err(|e| e.to_string())?;
         drop(workspace);
-        self.changed();
+        self.written();
         Ok(())
     }
 
@@ -1070,7 +1078,7 @@ impl Archive {
     pub fn add_kind(&self, space: String, name: String) -> Result<String, String> {
         let space = space_id(&space)?;
         let id = self.lock().add_kind(&space, &name).map_err(|e| e.to_string())?;
-        self.changed();
+        self.written();
         Ok(id)
     }
 
@@ -1086,7 +1094,7 @@ impl Archive {
     pub fn remove_kind(&self, space: String, kind: String) -> Result<(), String> {
         let space = space_id(&space)?;
         self.lock().remove_kind(&space, &kind).map_err(|e| e.to_string())?;
-        self.changed();
+        self.written();
         Ok(())
     }
 
@@ -1135,7 +1143,7 @@ impl Archive {
         let space = space_id(&space)?;
         let bytes = std::fs::read(&path).map_err(|e| format!("{path}: {e}"))?;
         let changed = self.lock().import_file(&space, &bytes).map_err(|e| e.to_string())?;
-        self.changed();
+        self.written();
         Ok(changed as u32)
     }
 
@@ -1229,7 +1237,7 @@ impl Archive {
         }
         drop(workspace);
         if take {
-            self.changed();
+            self.written();
             self.worker.wake();
         }
         Ok(plan
@@ -1541,6 +1549,29 @@ mod tests {
         archive.read_again(space.clone(), id.clone()).unwrap();
         assert_eq!(settled(), "failed", "read once more, and no better");
         assert!(archive.read_again(space.clone(), "nothing".into()).is_err());
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+
+    #[test]
+    fn a_document_not_to_be_read_says_so_and_is_read_when_asked() {
+        let folder = std::env::temp_dir().join(format!("aktujo-bridge-skipped-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let archive = Archive::open(folder.to_string_lossy().into_owned(), None).unwrap();
+        let space = archive.found_space("Choir".into()).unwrap();
+        // As a program on the workspace adds it; the app itself has everything read.
+        let file = NewFile { name: "Flute 2.pdf", media_type: "application/pdf", bytes: b"%PDF-1.4 broken" };
+        let adding = aktujo_service::Adding { skip_reading: true, ..Default::default() };
+        let id = archive.lock().add_document_as(&space_id(&space).unwrap(), file, adding).unwrap().document.to_string();
+        archive.worker.wake();
+        std::thread::sleep(Duration::from_millis(300));
+        let reading = || archive.document(space.clone(), id.clone()).unwrap().item.reading;
+        assert_eq!(reading(), "skipped");
+        archive.read_again(space.clone(), id.clone()).unwrap();
+        let deadline = std::time::Instant::now() + Duration::from_secs(20);
+        while reading() != "failed" && std::time::Instant::now() < deadline {
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        assert_eq!(reading(), "failed", "read after all, and broken");
         let _ = std::fs::remove_dir_all(&folder);
     }
 
