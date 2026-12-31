@@ -6,7 +6,7 @@
 name: aktujo
 description: "aktujo on desktops and phones: scan, file, find – your documents, kept safe."
 publish_to: 'none'
-version: 0.10.0+1
+version: 0.11.0+1
 
 environment:
   sdk: ^3.14.0
@@ -22,12 +22,12 @@ dependencies:
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_shell
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_ui
 
 dev_dependencies:
@@ -48,33 +48,33 @@ dependency_overrides:
   kernoid_bridge:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_bridge
   kernoid_files:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_files
   kernoid_l10n:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_l10n
   # The SDK: the shell takes its login window.
   kernoid_sdk:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_sdk
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_shell
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_ui
   file_selector_ios: 0.5.3+6
   file_selector_macos: 0.9.5+1

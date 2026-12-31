@@ -5,7 +5,7 @@
 # the app's pubspec.yaml; the kit's packages refer to each other by path, so the app overrides them all at once.
 name: aktujo_documents
 description: "Documents in an app on kernoid: files and scans, kinds and catalogs, search, export, sync"
-version: 0.10.0
+version: 0.11.0
 publish_to: 'none'
 repository: https://github.com/aktujo/apps
 
@@ -24,28 +24,28 @@ dependencies:
   kernoid_bridge:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_bridge
   # The viewer: PDFs and images in the app, the rest handed to another one.
   kernoid_files:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_files
   kernoid_l10n:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_l10n
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_shell
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_ui
   path_provider: 2.1.6
   share_plus: 13.3.1
@@ -61,32 +61,32 @@ dependency_overrides:
   kernoid_bridge:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_bridge
   kernoid_files:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_files
   kernoid_l10n:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_l10n
   kernoid_sdk:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_sdk
   kernoid_shell:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_shell
   kernoid_ui:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_ui
 
 flutter:

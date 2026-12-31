@@ -3,15 +3,15 @@
 
 What changes from release to release of aktujo's apps, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org).
-The apps share aktujo's version numbers: apps 0.10.x belong to aktujo 0.10.x. 0.10.0 is the first release; the versions before it
+The apps share aktujo's version numbers: apps 0.11.x belong to aktujo 0.11.x. 0.11.0 is the first release; the versions before it
 stood in the files only.
 
 ## [Unreleased]
 
-## [0.10.0] – 2026-12-29
+## [0.11.0] – 2026-12-31
 
 The first release: the app for macOS, Linux, Android and Windows, in English and German – an archive on the device,
-end-to-end encrypted, on aktujo 0.10 and kernoid 0.12. It builds for iOS as well, but there is no package: iOS installs
+end-to-end encrypted, on aktujo 0.11 and kernoid 0.13. It builds for iOS as well, but there is no package: iOS installs
 only what is signed. An archive of the app before 0.6.0 is not read; its folder is left alone.
 
 ### Added

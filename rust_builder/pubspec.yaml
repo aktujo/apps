@@ -3,7 +3,7 @@
 # kernoid_bridge) into the app on every platform – and on Android the system's key store (Java), as kernoid_native has it.
 name: aktujo_bridge
 description: "aktujo's native library: the crate of rust/, built for every platform"
-version: 0.10.0
+version: 0.11.0
 publish_to: 'none'
 
 environment:
@@ -17,7 +17,7 @@ dependencies:
   kernoid_bridge:
     git:
       url: https://github.com/kernoid/kernoid
-      ref: v0.12.0
+      ref: v0.13.2
       path: kit/flutter/kernoid_bridge
 
 dev_dependencies:

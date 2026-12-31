@@ -537,6 +537,13 @@ impl Archive {
         Ok(Archive { workspace, worker, syncer, key, language: Mutex::new("en".into()) })
     }
 
+    /// Ends the work in the background and waits until it has: calls come on a runtime of tokio, where dropping it does
+    /// not wait.
+    pub fn close(self) {
+        self.syncer.stop();
+        self.worker.stop();
+    }
+
     /// The key of the data folder, for Dart to keep.
     pub fn key(&self) -> String {
         self.key.clone()
@@ -1728,6 +1735,30 @@ mod tests {
         let detail = again.document(space, id).unwrap();
         assert_eq!((detail.item.folders[0].name.as_str(), detail.versions.len()), ("Flat", 1));
         // The reader in the background may still write; the folder is temporary anyway.
+        let _ = std::fs::remove_dir_all(&folder);
+    }
+
+    #[tokio::test]
+    async fn a_closed_archive_has_let_go_of_its_folder() {
+        let folder = std::env::temp_dir().join(format!("aktujo-bridge-close-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&folder);
+        let archive = Archive::open(folder.display().to_string(), None).unwrap();
+        let left = Arc::downgrade(&archive.workspace);
+        // The work in the background waits for the workspace while the archive is closed.
+        let (held, holds) = std::sync::mpsc::channel();
+        let workspace = archive.workspace.clone();
+        let holder = std::thread::spawn(move || {
+            let guard = workspace.lock().unwrap();
+            held.send(()).unwrap();
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            drop(guard);
+        });
+        holds.recv().unwrap();
+        archive.syncer.wake();
+        archive.worker.wake();
+        tokio::task::spawn_blocking(move || archive.close()).await.unwrap();
+        holder.join().unwrap();
+        assert_eq!(left.strong_count(), 0, "a thread still has the workspace");
         let _ = std::fs::remove_dir_all(&folder);
     }
 }

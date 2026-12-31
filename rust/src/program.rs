@@ -18,11 +18,14 @@ pub struct Aktujo {
     archive: Mutex<Option<(String, Arc<Archive>)>>,
 }
 
-/// Closes an archive: waits for the calls still running on it, then for its work in the background, which ends when it
-/// is dropped – after that its folder may be opened again.
+/// Closes an archive: waits for the calls still running on it, then for its work in the background – after that its
+/// folder may be opened again.
 fn close(mut archive: Arc<Archive>) {
-    while let Err(shared) = Arc::try_unwrap(archive) {
-        archive = shared;
+    loop {
+        match Arc::try_unwrap(archive) {
+            Ok(last) => return last.close(),
+            Err(shared) => archive = shared,
+        }
         std::thread::sleep(std::time::Duration::from_millis(5));
     }
 }
