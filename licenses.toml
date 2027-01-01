@@ -35,7 +35,7 @@ foxit-fonts = { name = "Foxit fonts (in hayro)", file = "{kernoid}/scripts/licen
 kurbo = { name = "kurbo (in hayro)", file = "{kernoid}/scripts/licenses/kurbo.txt" }
 libtomcrypt = { name = "libtomcrypt (in SQLCipher)", file = "{crate:sqlcipher-src}/sqlcipher/LICENSE-libtomcrypt" }
 openssl = { name = "OpenSSL", file = "{crate:openssl-src}/openssl/LICENSE.txt" }
-pdfjs = { name = "pdf.js (in hayro)", file = "{kernoid}/kit/flutter/kernoid_bridge/hayro/LICENSE-APACHE", before = "Copyright 2012 Mozilla Foundation\n\nChanged: ported to Rust for hayro.\n\n" }
+pdfjs = { name = "pdf.js (in hayro)", file = "{kernoid}/kit/hayro/LICENSE-APACHE", before = "Copyright 2012 Mozilla Foundation\n\nChanged: ported to Rust for hayro.\n\n" }
 space-mono = { name = "Space Mono", file = "{repo}/assets/fonts/OFL.txt" }
 sqlcipher = { name = "SQLCipher", file = "{crate:sqlcipher-src}/sqlcipher/LICENSE-sqlcipher" }
 unicode = { name = "Unicode's data (in kernoid's tables)", file = "{kernoid}/LICENSES/Unicode-3.0.txt" }
@@ -43,5 +43,7 @@ unicode = { name = "Unicode's data (in kernoid's tables)", file = "{kernoid}/LIC
 # Of crates that bring none, beside those kernoid's script knows.
 [texts]
 # kernoid's changed copies of hayro lie in its repository, their text one folder up; those of crates.io bring theirs.
-"hayro*" = "{kernoid}/kit/flutter/kernoid_bridge/hayro/LICENSE-MIT"
+"hayro*" = "{kernoid}/kit/hayro/LICENSE-MIT"
+# In the same repository, by the same authors.
+kernoid-pdf = "{kernoid}/kit/flutter/kernoid_bridge/LICENSE"
 kernoid_bridge = "{kernoid}/kit/flutter/kernoid_bridge/LICENSE"
