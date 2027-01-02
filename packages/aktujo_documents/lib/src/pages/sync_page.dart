@@ -7,6 +7,7 @@ import 'package:kernoid_ui/ui.dart';
 
 import '../archive.dart';
 import '../l10n/documents_localizations.dart';
+import '../ui/held.dart';
 import '../ui/parts.dart';
 
 /// Sync and sharing of a space: starting it through a relay (the recovery code shown once), syncing now, inviting
@@ -126,7 +127,28 @@ class _SyncPageState extends State<SyncPage> {
       builder: (_) => _Leaving(person: person, others: _members.where((m) => m.id != person.id).toList()),
     );
     if (leaving == null) return;
-    await _run(() => _archive.removeMember(space: widget.space, member: person.id, leaving: leaving));
+    await _run(() async {
+      String? confirmed;
+      while (true) {
+        final held = await _archive.removeMember(
+          space: widget.space,
+          member: person.id,
+          leaving: leaving,
+          confirmed: confirmed,
+        );
+        if (held == null || !mounted) return;
+        // What is not shown yet of their documents is shown before they are deleted – and anew if more came meanwhile.
+        final l = DocumentsLocalizations.of(context);
+        final sure = await confirmAction(
+          context,
+          text: l.heldConfirmPerson(person.name ?? l.aPerson, heldBy(context, held)),
+          confirm: l.docPurge,
+          danger: true,
+        );
+        if (!sure || !mounted) return;
+        confirmed = held.code;
+      }
+    });
   }
 
   Future<void> _removeDevice(DeviceItem device) async {

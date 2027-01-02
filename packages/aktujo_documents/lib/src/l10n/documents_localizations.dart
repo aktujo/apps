@@ -632,6 +632,42 @@ abstract class DocumentsLocalizations {
   /// **'Sync failed: {problem}'**
   String syncProblem(Object problem);
 
+  /// No description provided for @heldBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes that are not shown yet: {count}, until {day} at the latest. A device had the wrong clock: {by}. Something may seem to be missing until then; nothing of it is lost. Documents with such changes are deleted for good only when you confirm it.'**
+  String heldBack(Object count, Object day, Object by);
+
+  /// No description provided for @heldBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}: {count} until {day}'**
+  String heldBy(Object name, Object count, Object day);
+
+  /// No description provided for @heldPurge.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes of this document are not shown yet, as a device had the wrong clock – {by}. A lock may be among them. You can wait for them, or confirm that it is deleted all the same.'**
+  String heldPurge(Object by);
+
+  /// No description provided for @heldConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes that are not shown yet are lost with it, and nobody can see them before – {by}. A lock may be among them, or somebody else may have become the owner. Delete “{title}” for good all the same?'**
+  String heldConfirm(Object by, Object title);
+
+  /// No description provided for @heldConfirmPerson.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes of the documents of {name} are not shown yet: they are lost with them, and nobody can see them before – {by}. A lock may be among them, or somebody else may have become the owner of a document. Delete these documents for good all the same? Otherwise {name} stays in the space.'**
+  String heldConfirmPerson(Object name, Object by);
+
+  /// No description provided for @heldConfirmPrompt.
+  ///
+  /// In en, this message translates to:
+  /// **'to delete it all the same, type {code}'**
+  String heldConfirmPrompt(Object code);
+
   /// No description provided for @syncInvite.
   ///
   /// In en, this message translates to:
@@ -1765,6 +1801,144 @@ abstract class DocumentsLocalizations {
   /// In en, this message translates to:
   /// **'revoke'**
   String get linkRevoke;
+
+  /// No description provided for @linkRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not made: {rule}.'**
+  String linkRefused(Object rule);
+
+  /// No description provided for @linkRuleAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'guest links are switched off here'**
+  String get linkRuleAllowed;
+
+  /// No description provided for @linkRuleExpiry.
+  ///
+  /// In en, this message translates to:
+  /// **'a guest link needs a last day'**
+  String get linkRuleExpiry;
+
+  /// No description provided for @linkRuleDays.
+  ///
+  /// In en, this message translates to:
+  /// **'a guest link may not last that long'**
+  String get linkRuleDays;
+
+  /// No description provided for @linkRulePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'a guest link needs a password'**
+  String get linkRulePassword;
+
+  /// No description provided for @linkRuleDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'guest links may not allow downloading'**
+  String get linkRuleDownload;
+
+  /// No description provided for @linkByOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'So it is set for the whole server.'**
+  String get linkByOperator;
+
+  /// No description provided for @linkByTenant.
+  ///
+  /// In en, this message translates to:
+  /// **'So it is set for the organisation.'**
+  String get linkByTenant;
+
+  /// No description provided for @linkByPlace.
+  ///
+  /// In en, this message translates to:
+  /// **'So it is set for this space.'**
+  String get linkByPlace;
+
+  /// No description provided for @linkAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'A guest link lasts {days} days at most.'**
+  String linkAtMost(Object days);
+
+  /// No description provided for @linkClosedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'closed: {rule}'**
+  String linkClosedBy(Object rule);
+
+  /// No description provided for @linkEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'ended'**
+  String get linkEnded;
+
+  /// No description provided for @linkEndsEarlier.
+  ///
+  /// In en, this message translates to:
+  /// **'by a rule only until {day}'**
+  String linkEndsEarlier(Object day);
+
+  /// No description provided for @linkNoDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'by a rule not to be downloaded now'**
+  String get linkNoDownload;
+
+  /// No description provided for @linkInBin.
+  ///
+  /// In en, this message translates to:
+  /// **'in the bin: shows nothing'**
+  String get linkInBin;
+
+  /// No description provided for @linkAllHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Every guest link of this space to what you can see, the newest first.'**
+  String get linkAllHint;
+
+  /// No description provided for @linkNone.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no guest links.'**
+  String get linkNone;
+
+  /// No description provided for @linkClosedOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'only those that do not open now ({n})'**
+  String linkClosedOnly(Object n);
+
+  /// No description provided for @guestNotShown.
+  ///
+  /// In en, this message translates to:
+  /// **'This file cannot be shown here'**
+  String get guestNotShown;
+
+  /// No description provided for @guestNotShownWhy.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is for viewing only, and only PDFs and pictures (PNG, JPEG, WebP, GIF) can be viewed here. For other files, ask whoever gave you the link for one that allows downloading.'**
+  String get guestNotShownWhy;
+
+  /// No description provided for @guestNotGiven.
+  ///
+  /// In en, this message translates to:
+  /// **'Some files are not given here. Ask whoever gave you the link for them.'**
+  String get guestNotGiven;
+
+  /// No description provided for @guestOthersDownloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'Other files than PDFs and pictures are downloaded here.'**
+  String get guestOthersDownloaded;
+
+  /// No description provided for @guestOthersShown.
+  ///
+  /// In en, this message translates to:
+  /// **'Other files than PDFs and pictures are shown as they are. Such a file may come from somebody else, look like a page you know, and make your browser connect to other servers. Enter nothing in it.'**
+  String get guestOthersShown;
 
   /// No description provided for @accessYou.
   ///

@@ -152,8 +152,17 @@ class Archive {
 
   /// Removes a person or a device; a person's documents go as [leaving] says – `space`: they stay with the space,
   /// `erase`: the person asked to be forgotten, or the identity of the person who gets them.
-  Future<String> removeMember({required String space, required String member, String leaving = 'space'}) async =>
-      await _call('remove_member', {'space': space, 'member': member, 'leaving': leaving}) as String;
+  ///
+  /// If changes of documents that would be deleted are not shown yet, nobody is removed and they are the answer: who was
+  /// shown them confirms it with their [HeldItem.code] as [confirmed]. Otherwise null.
+  Future<HeldItem?> removeMember({
+    required String space,
+    required String member,
+    String leaving = 'space',
+    String? confirmed,
+  }) async => HeldItem.maybe(
+    await _call('remove_member', {'space': space, 'member': member, 'leaving': leaving, 'confirmed': confirmed}),
+  );
 
   // The kind and the fields of a document
 
@@ -255,7 +264,8 @@ class SpaceItem {
       waiting = json['waiting'] as bool,
       queued = json['queued'] as int,
       syncedAt = json['synced_at'] as int?,
-      syncProblem = json['sync_problem'] as String?;
+      syncProblem = json['sync_problem'] as String?,
+      heldBack = HeldItem.maybe(json['held_back']);
 
   final String id;
   final String name;
@@ -277,6 +287,34 @@ class SpaceItem {
   /// When synchronising it last ended since the app started, in milliseconds since 1970 – or failed, with why.
   final int? syncedAt;
   final String? syncProblem;
+
+  /// What is there and not shown yet, if anything.
+  final HeldItem? heldBack;
+}
+
+/// Changes that are not shown yet, as a device with a wrong clock dated them too far ahead.
+class HeldItem {
+  HeldItem.of(Json json)
+    : changes = json['changes'] as int,
+      until = json['until'] as int,
+      by = [
+        for (final device in json['by'] as List<dynamic>)
+          (name: device['name'] as String?, changes: device['changes'] as int, until: device['until'] as int),
+      ],
+      code = json['code'] as String;
+
+  static HeldItem? maybe(dynamic json) => json == null ? null : HeldItem.of(json as Json);
+
+  final int changes;
+
+  /// When all of them are shown at the latest, in milliseconds since 1970.
+  final int until;
+
+  /// The devices that dated them, each with how many and until when.
+  final List<({String? name, int changes, int until})> by;
+
+  /// Stands for exactly these changes; another as soon as one is added or shown.
+  final String code;
 }
 
 /// A person of a synchronised space, with their devices.

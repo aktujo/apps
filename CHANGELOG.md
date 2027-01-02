@@ -8,6 +8,18 @@ stood in the files only.
 
 ## [Unreleased]
 
+On aktujo 0.12 and kernoid 0.14.
+
+### Added
+
+- A space says what it does not show yet: how many changes a device with a wrong clock dated too far ahead, whose device it was
+  and until when. Nothing of it is lost, but something may seem to be missing until then, also right after this update.
+
+### Changed
+
+- Who removes a person and has their documents deleted is shown before if changes of these documents are not shown yet, and
+  confirms it or leaves everything as it is.
+
 ## [0.11.1] – 2027-01-01
 
 The first release: the app for macOS, Linux, Android and Windows, in English and German – an archive on the device,

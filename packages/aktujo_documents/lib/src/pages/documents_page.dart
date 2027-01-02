@@ -10,6 +10,7 @@ import 'package:kernoid_ui/ui.dart';
 import '../archive.dart';
 import '../export.dart';
 import '../l10n/documents_localizations.dart';
+import '../ui/held.dart';
 import '../ui/parts.dart';
 import 'document_page.dart';
 import 'join_page.dart';
@@ -411,6 +412,11 @@ class _DocumentsPageState extends State<DocumentsPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Problem(_tooMuch ? l.searchTooMuch : failureText(AppLocalizations.of(context), _failure!)),
+            ),
+          if (space.heldBack case final held?)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Problem(heldBack(context, held), key: const ValueKey('held-back')),
             ),
           Expanded(child: space.waiting ? _waiting(l, space) : _list(l)),
         ],

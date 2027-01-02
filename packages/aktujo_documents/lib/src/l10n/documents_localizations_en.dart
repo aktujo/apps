@@ -309,6 +309,36 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
   }
 
   @override
+  String heldBack(Object count, Object day, Object by) {
+    return 'Changes that are not shown yet: $count, until $day at the latest. A device had the wrong clock: $by. Something may seem to be missing until then; nothing of it is lost. Documents with such changes are deleted for good only when you confirm it.';
+  }
+
+  @override
+  String heldBy(Object name, Object count, Object day) {
+    return '$name: $count until $day';
+  }
+
+  @override
+  String heldPurge(Object by) {
+    return 'Changes of this document are not shown yet, as a device had the wrong clock – $by. A lock may be among them. You can wait for them, or confirm that it is deleted all the same.';
+  }
+
+  @override
+  String heldConfirm(Object by, Object title) {
+    return 'Changes that are not shown yet are lost with it, and nobody can see them before – $by. A lock may be among them, or somebody else may have become the owner. Delete “$title” for good all the same?';
+  }
+
+  @override
+  String heldConfirmPerson(Object name, Object by) {
+    return 'Changes of the documents of $name are not shown yet: they are lost with them, and nobody can see them before – $by. A lock may be among them, or somebody else may have become the owner of a document. Delete these documents for good all the same? Otherwise $name stays in the space.';
+  }
+
+  @override
+  String heldConfirmPrompt(Object code) {
+    return 'to delete it all the same, type $code';
+  }
+
+  @override
   String get syncInvite => 'Invite';
 
   @override
@@ -937,6 +967,87 @@ class DocumentsLocalizationsEn extends DocumentsLocalizations {
 
   @override
   String get linkRevoke => 'revoke';
+
+  @override
+  String linkRefused(Object rule) {
+    return 'Not made: $rule.';
+  }
+
+  @override
+  String get linkRuleAllowed => 'guest links are switched off here';
+
+  @override
+  String get linkRuleExpiry => 'a guest link needs a last day';
+
+  @override
+  String get linkRuleDays => 'a guest link may not last that long';
+
+  @override
+  String get linkRulePassword => 'a guest link needs a password';
+
+  @override
+  String get linkRuleDownload => 'guest links may not allow downloading';
+
+  @override
+  String get linkByOperator => 'So it is set for the whole server.';
+
+  @override
+  String get linkByTenant => 'So it is set for the organisation.';
+
+  @override
+  String get linkByPlace => 'So it is set for this space.';
+
+  @override
+  String linkAtMost(Object days) {
+    return 'A guest link lasts $days days at most.';
+  }
+
+  @override
+  String linkClosedBy(Object rule) {
+    return 'closed: $rule';
+  }
+
+  @override
+  String get linkEnded => 'ended';
+
+  @override
+  String linkEndsEarlier(Object day) {
+    return 'by a rule only until $day';
+  }
+
+  @override
+  String get linkNoDownload => 'by a rule not to be downloaded now';
+
+  @override
+  String get linkInBin => 'in the bin: shows nothing';
+
+  @override
+  String get linkAllHint => 'Every guest link of this space to what you can see, the newest first.';
+
+  @override
+  String get linkNone => 'There are no guest links.';
+
+  @override
+  String linkClosedOnly(Object n) {
+    return 'only those that do not open now ($n)';
+  }
+
+  @override
+  String get guestNotShown => 'This file cannot be shown here';
+
+  @override
+  String get guestNotShownWhy =>
+      'This link is for viewing only, and only PDFs and pictures (PNG, JPEG, WebP, GIF) can be viewed here. For other files, ask whoever gave you the link for one that allows downloading.';
+
+  @override
+  String get guestNotGiven => 'Some files are not given here. Ask whoever gave you the link for them.';
+
+  @override
+  String get guestOthersDownloaded => 'Other files than PDFs and pictures are downloaded here.';
+
+  @override
+  String get guestOthersShown =>
+      'Other files than PDFs and pictures are shown as they are. Such a file may come from somebody else, look like a page you know, and make your browser connect to other servers. Enter nothing in it.';
 
   @override
   String get accessYou => 'You in this space';

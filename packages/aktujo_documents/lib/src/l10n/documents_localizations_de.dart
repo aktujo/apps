@@ -311,6 +311,36 @@ class DocumentsLocalizationsDe extends DocumentsLocalizations {
   }
 
   @override
+  String heldBack(Object count, Object day, Object by) {
+    return 'Noch nicht sichtbare Änderungen: $count, spätestens am $day sind alle da. Auf einem Gerät ging die Uhr falsch: $by. Bis dahin kann etwas zu fehlen scheinen; verloren ist nichts davon. Dokumente mit solchen Änderungen lassen sich nur mit Bestätigung endgültig löschen.';
+  }
+
+  @override
+  String heldBy(Object name, Object count, Object day) {
+    return '$name: $count bis $day';
+  }
+
+  @override
+  String heldPurge(Object by) {
+    return 'Änderungen an diesem Dokument sind noch nicht sichtbar, weil auf einem Gerät die Uhr falsch ging – $by. Darunter kann eine Sperre sein. Du kannst darauf warten oder bestätigen, dass es trotzdem gelöscht wird.';
+  }
+
+  @override
+  String heldConfirm(Object by, Object title) {
+    return 'Noch nicht sichtbare Änderungen gehen mit verloren, und niemand kann sie vorher sehen – $by. Darunter kann eine Sperre sein, oder dass es inzwischen jemand anderem gehört. „$title“ trotzdem endgültig löschen?';
+  }
+
+  @override
+  String heldConfirmPerson(Object name, Object by) {
+    return 'Änderungen an Dokumenten von $name sind noch nicht sichtbar: Sie gehen mit verloren, und niemand kann sie vorher sehen – $by. Darunter kann eine Sperre sein, oder dass ein Dokument inzwischen jemand anderem gehört. Diese Dokumente trotzdem endgültig löschen? Sonst bleibt $name im Space.';
+  }
+
+  @override
+  String heldConfirmPrompt(Object code) {
+    return 'zum Löschen trotzdem $code eingeben';
+  }
+
+  @override
   String get syncInvite => 'Einladen';
 
   @override
@@ -939,6 +969,87 @@ class DocumentsLocalizationsDe extends DocumentsLocalizations {
 
   @override
   String get linkRevoke => 'widerrufen';
+
+  @override
+  String linkRefused(Object rule) {
+    return 'Nicht angelegt: $rule.';
+  }
+
+  @override
+  String get linkRuleAllowed => 'Gast-Links sind hier abgeschaltet';
+
+  @override
+  String get linkRuleExpiry => 'ein Gast-Link braucht einen letzten Tag';
+
+  @override
+  String get linkRuleDays => 'ein Gast-Link darf nicht so lange gelten';
+
+  @override
+  String get linkRulePassword => 'ein Gast-Link braucht ein Passwort';
+
+  @override
+  String get linkRuleDownload => 'Gast-Links dürfen das Herunterladen nicht erlauben';
+
+  @override
+  String get linkByOperator => 'So ist es für den ganzen Server festgelegt.';
+
+  @override
+  String get linkByTenant => 'So ist es für die Organisation festgelegt.';
+
+  @override
+  String get linkByPlace => 'So ist es für diesen Space festgelegt.';
+
+  @override
+  String linkAtMost(Object days) {
+    return 'Ein Gast-Link gilt höchstens $days Tage.';
+  }
+
+  @override
+  String linkClosedBy(Object rule) {
+    return 'geschlossen: $rule';
+  }
+
+  @override
+  String get linkEnded => 'abgelaufen';
+
+  @override
+  String linkEndsEarlier(Object day) {
+    return 'durch eine Regel nur bis $day';
+  }
+
+  @override
+  String get linkNoDownload => 'durch eine Regel zurzeit ohne Herunterladen';
+
+  @override
+  String get linkInBin => 'im Papierkorb: zeigt nichts';
+
+  @override
+  String get linkAllHint => 'Alle Gast-Links dieses Space zu dem, was du sehen kannst, die neuesten zuerst.';
+
+  @override
+  String get linkNone => 'Es gibt keine Gast-Links.';
+
+  @override
+  String linkClosedOnly(Object n) {
+    return 'nur die, die sich zurzeit nicht öffnen lassen ($n)';
+  }
+
+  @override
+  String get guestNotShown => 'Diese Datei lässt sich hier nicht anzeigen';
+
+  @override
+  String get guestNotShownWhy =>
+      'Dieser Link erlaubt nur das Ansehen, und ansehen lassen sich hier nur PDF-Dateien und Bilder (PNG, JPEG, WebP, GIF). Für andere Dateien braucht es einen Link, der das Herunterladen erlaubt – von der Person, die diesen Link geschickt hat.';
+
+  @override
+  String get guestNotGiven => 'Manche Dateien gibt es hier nicht. Frag danach, wer dir den Link gegeben hat.';
+
+  @override
+  String get guestOthersDownloaded => 'Andere Dateien als PDF-Dateien und Bilder werden hier heruntergeladen.';
+
+  @override
+  String get guestOthersShown =>
+      'Andere Dateien als PDF-Dateien und Bilder erscheinen so, wie sie sind. Eine solche Datei kann von Dritten stammen, wie eine bekannte Seite aussehen und deinen Browser mit fremden Servern verbinden. Gib darin nichts ein.';
 
   @override
   String get accessYou => 'Du in diesem Space';

@@ -13,10 +13,10 @@ use std::{
 };
 
 use aktujo_service::{
-    Bin, Document, DocumentId, FieldDef, FieldType, FolderView, KeyError, KeyStore, Kind, Leaving, Member, NewFile,
-    Permission, PersonId, ReadState, Reader, Search, SpaceId, Standing, Step, StreamId, SyncReport, Syncer,
-    TemplateOrigin, Value, Weighted, Worker, Workspace, date_of, fetch_catalog, fetch_template, kind_id, media_type_of,
-    source_url,
+    AppError, Bin, Document, DocumentId, FieldDef, FieldType, FolderView, HeldBack, KeyError, KeyStore, Kind, Leaving,
+    Member, NewFile, Permission, PersonId, ReadState, Reader, Search, SpaceId, Standing, Step, StreamId, SyncReport,
+    Syncer, TemplateOrigin, Value, Weighted, Worker, Workspace, date_of, fetch_catalog, fetch_template, kind_id,
+    media_type_of, source_url,
 };
 use aktujo_service::{
     Colour, Crop, Improve, Quad, VersionFile, Zip, ZipFiles, combined, export, export_name, import, page_png,
@@ -68,6 +68,42 @@ pub struct SpaceItem {
     pub synced_at: Option<u64>,
     /// Why the last synchronisation failed, if it did.
     pub sync_problem: Option<String>,
+    /// What is there and not shown yet, if anything.
+    pub held_back: Option<HeldItem>,
+}
+
+/// The last time a date can have in Dart, in milliseconds since 1970; a change can have a later one.
+const LAST: u64 = 8_640_000_000_000_000;
+
+/// Changes that are not shown yet, as a device with a wrong clock dated them too far ahead.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct HeldItem {
+    pub changes: u32,
+    /// When all of them are shown at the latest, in milliseconds since 1970.
+    pub until: u64,
+    pub by: Vec<HeldByItem>,
+    /// Stands for exactly these changes: who was shown them gives it to confirm that they are lost.
+    pub code: String,
+}
+
+/// What one device dated too far ahead.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct HeldByItem {
+    /// What people call it, as far as it has a name.
+    pub name: Option<String>,
+    pub changes: u32,
+    pub until: u64,
+}
+
+impl From<HeldBack> for HeldItem {
+    fn from(held: HeldBack) -> Self {
+        let by = held.by.into_iter().map(|by| HeldByItem {
+            name: by.name,
+            changes: by.changes as u32,
+            until: by.until.min(LAST),
+        });
+        HeldItem { changes: held.changes as u32, until: held.until.min(LAST), by: by.collect(), code: held.code }
+    }
 }
 
 /// A person of a synchronised space, with their devices.
@@ -167,11 +203,12 @@ fn member_item(member: Member) -> MemberItem {
 }
 
 /// What happens to the documents of a person who is removed: `space` – they stay, owned by the space –, `erase` – the
-/// person asked to be forgotten –, or the identity of the person who gets them.
-fn leaving_of(text: &str) -> Result<Leaving, String> {
+/// person asked to be forgotten, and `confirmed` is the code of what was shown not to be there yet –, or the identity of
+/// the person who gets them.
+fn leaving_of(text: &str, confirmed: Option<String>) -> Result<Leaving, String> {
     Ok(match text.trim() {
         "space" => Leaving::ToSpace,
-        "erase" => Leaving::Erase,
+        "erase" => confirmed.map_or(Leaving::Erase, Leaving::EraseConfirmed),
         other => Leaving::To(other.parse::<PersonId>().map_err(|_| format!("not a person: {other}"))?),
     })
 }
@@ -589,6 +626,7 @@ impl Archive {
                 queued: s.queued as u32,
                 synced_at: s.synced.as_ref().map(|synced| synced.at),
                 sync_problem: s.synced.and_then(|synced| synced.problem),
+                held_back: s.held_back.map(HeldItem::from),
             })
             .collect())
     }
@@ -970,13 +1008,27 @@ impl Archive {
     }
 
     /// Removes a person or a single device by its identity; it gets nothing written after. A person's documents go as
-    /// `leaving` says (`space`, `erase`, or the person who gets them). Returns the name of who was removed, or the
-    /// identity if there is none.
-    pub fn remove_member(&self, space: String, member: String, leaving: String) -> Result<String, String> {
+    /// `leaving` says (`space`, `erase`, or the person who gets them). If changes of documents that would be deleted are
+    /// not shown yet, nobody is removed: it returns them, and is asked again with their code as `confirmed`.
+    pub fn remove_member(
+        &self,
+        space: String,
+        member: String,
+        leaving: String,
+        confirmed: Option<String>,
+    ) -> Result<Option<HeldItem>, String> {
         let space = space_id(&space)?;
-        let name = self.lock().remove_member(&space, &member, leaving_of(&leaving)?).map_err(|e| e.to_string())?;
-        self.changed();
-        Ok(name)
+        let leaving = leaving_of(&leaving, confirmed)?;
+        // Taken before the match, which would hold the workspace until its end.
+        let removed = self.lock().remove_member(&space, &member, leaving);
+        match removed {
+            Ok(_) => {
+                self.changed();
+                Ok(None)
+            }
+            Err(AppError::HeldBack(held)) => Ok(Some((*held).into())),
+            Err(error) => Err(error.to_string()),
+        }
     }
 
     // The kind and the fields of a document
@@ -1630,6 +1682,8 @@ mod tests {
         let laptop = Archive::open(folder.join("laptop").to_string_lossy().into_owned(), None).unwrap();
         let phone = Archive::open(folder.join("phone").to_string_lossy().into_owned(), None).unwrap();
 
+        // Named before it founds the space: what it is called then is what the others see.
+        laptop.set_device_name("Laptop".into()).unwrap();
         let space = laptop.found_space("Home".into()).unwrap();
         let file = folder.join("Lease.pdf");
         std::fs::write(&file, b"%PDF-1.4 lease").unwrap();
@@ -1684,8 +1738,43 @@ mod tests {
             (other.name.as_deref(), other.devices[0].permissions.as_slice()),
             (Some("Phone"), &["write".into()][..])
         );
-        assert!(laptop.remove_member(space.clone(), other.id.clone(), "nobody".into()).is_err());
-        laptop.remove_member(space.clone(), other.id.clone(), "space".into()).unwrap();
+        let (phones, remove) = (other.id.clone(), |leaving: &str, confirmed: Option<String>| {
+            laptop.remove_member(space.clone(), other.id.clone(), leaving.into(), confirmed)
+        });
+        assert!(remove("nobody", None).is_err());
+
+        // What the phone owns is deleted with its person; a change to it that is dated a year ahead is shown before.
+        let file = folder.join("Notes.pdf");
+        std::fs::write(&file, b"%PDF-1.4 notes").unwrap();
+        phone.add_files(space.clone(), vec![file.to_string_lossy().into_owned()]).unwrap();
+        let notes = phone.documents(space.clone(), String::new(), None, false).unwrap();
+        let notes = notes.into_iter().find(|d| d.title == "Notes").unwrap().id;
+        let owned = aktujo_service::Owner::Person(phones.parse().unwrap());
+        let (at, id) = (space_id(&space).unwrap(), document_id(&notes).unwrap());
+        phone.lock().set_owner(&at, &id, owned).unwrap();
+        let deadline = std::time::Instant::now() + Duration::from_secs(20);
+        while titles(&laptop).len() < 2 && std::time::Instant::now() < deadline {
+            phone.sync_now(space.clone()).unwrap();
+            laptop.sync_now(space.clone()).unwrap();
+        }
+        assert!(laptop.spaces().unwrap()[0].held_back.is_none());
+        let year = 365 * 24 * 60 * 60 * 1000;
+        laptop.lock().arrives_ahead(&at, Some(&id), year).unwrap();
+        let held = laptop.spaces().unwrap().remove(0).held_back.unwrap();
+        assert_eq!((held.changes, held.by.len(), held.by[0].name.as_deref()), (1, 1, Some("Laptop")));
+        let shown = remove("erase", None).unwrap().expect("shown before it is deleted");
+        assert_eq!(shown.changes, 1);
+        // One more that nobody was shown, and dated later than a date of Dart can be: asked anew.
+        laptop.lock().arrives_ahead(&at, Some(&id), LAST).unwrap();
+        let again = remove("erase", Some(shown.code)).unwrap().expect("another than was confirmed");
+        assert_eq!((again.changes, again.until), (2, LAST));
+        assert_eq!(
+            (laptop.members(space.clone()).unwrap().len(), titles(&laptop).len()),
+            (2, 2),
+            "nothing happened yet"
+        );
+        assert_eq!(remove("erase", Some(again.code)).unwrap(), None);
+        assert_eq!(titles(&laptop), ["Lease"]);
         assert_eq!(laptop.members(space).unwrap().len(), 1);
         // The reader in the background may still write; the folder is temporary anyway.
         let _ = std::fs::remove_dir_all(&folder);

@@ -182,7 +182,7 @@ impl Aktujo {
             join(invitation: String, name: Option<String>),
             recover(relay: String, space: String, code: String, name: Option<String>),
             members(space: String),
-            remove_member(space: String, member: String, leaving: String),
+            remove_member(space: String, member: String, leaving: String, confirmed: Option<String>),
             set_kind(space: String, document: String, kind: Option<String>),
             set_field(space: String, document: String, key: String, text: String),
             confirm_suggestions(space: String, document: String),
