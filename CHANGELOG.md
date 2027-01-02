@@ -3,27 +3,15 @@
 
 What changes from release to release of aktujo's apps, newest first. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); versions follow [Semantic Versioning](https://semver.org).
-The apps share aktujo's version numbers: apps 0.11.x belong to aktujo 0.11.x. 0.11.1 is the first release; the versions before it
+The apps share aktujo's version numbers: apps 0.12.x belong to aktujo 0.12.x. 0.12.0 is the first release; the versions before it
 stood in the files only.
 
 ## [Unreleased]
 
-On aktujo 0.12 and kernoid 0.14.
-
-### Added
-
-- A space says what it does not show yet: how many changes a device with a wrong clock dated too far ahead, whose device it was
-  and until when. Nothing of it is lost, but something may seem to be missing until then, also right after this update.
-
-### Changed
-
-- Who removes a person and has their documents deleted is shown before if changes of these documents are not shown yet, and
-  confirms it or leaves everything as it is.
-
-## [0.11.1] – 2027-01-01
+## [0.12.0] – 2027-01-02
 
 The first release: the app for macOS, Linux, Android and Windows, in English and German – an archive on the device,
-end-to-end encrypted, on aktujo 0.11 and kernoid 0.13. It builds for iOS as well, but there is no package: iOS installs
+end-to-end encrypted, on aktujo 0.12 and kernoid 0.14. It builds for iOS as well, but there is no package: iOS installs
 only what is signed. An archive of the app before 0.6.0 is not read; its folder is left alone.
 
 ### Added
@@ -32,6 +20,10 @@ only what is signed. An archive of the app before 0.6.0 is not read; its folder 
 - Kinds of documents made in the app, imported from a file or taken from a catalog of templates.
 - Scanning with the camera or from images into one PDF: the sheet found, straightened, trimmed, grey or black and white.
 - Spaces kept in step between devices and shared through a relay: invitations, members, the recovery code.
+- A space says what it does not show yet: how many changes a device with a wrong clock dated too far ahead, whose device it was
+  and until when. Nothing of it is lost, but something may seem to be missing until then.
+- Who removes a person and has their documents deleted is shown before if changes of these documents are not shown yet, and
+  confirms it or leaves everything as it is.
 - A space exported as a ZIP and read back in as a new one.
 - A document opens in the app: PDFs, drawn by hayro in Rust, and images; anything else in another app of the system.
 - A document that could not be read says so, and is read once more when you ask for it: “Read again”. One at which the app

@@ -43,7 +43,8 @@ done
 
 # The apps share aktujo's version numbers: the first two places are those of the aktujo they are built on, the third is its
 # own or a later one, for a correction of the apps alone.
-aktujo=$(sed -n 's/^aktujo-service = .*version = "=\([^"]*\)".*/\1/p' rust/Cargo.toml)
+# Cargo.toml names it twice, for the app and for the tests: both the same.
+aktujo=$(sed -n 's/^aktujo-service = .*version = "=\([^"]*\)".*/\1/p' rust/Cargo.toml | sort -u)
 own=${version%%-*}
 if [ "${own%.*}" != "${aktujo%.*}" ] || [ "${own##*.}" -lt "${aktujo##*.}" ]; then
   problem rust/Cargo.toml "is on aktujo ${aktujo:-(none)}, which $version does not belong to"
