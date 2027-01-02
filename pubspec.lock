@@ -382,56 +382,56 @@ packages:
     dependency: "direct dev"
     description:
       path: "kit/flutter/kernoid_bridge"
-      ref: "v0.13.3"
-      resolved-ref: "0381278b34877a83bccb97d4c676e22790d5d02e"
+      ref: "v0.14.1"
+      resolved-ref: "1453bdc4037f8e0dc5cb4637df60722c10a8c716"
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.13.3"
+    version: "0.14.1"
   kernoid_files:
     dependency: "direct overridden"
     description:
       path: "kit/flutter/kernoid_files"
-      ref: "v0.13.3"
-      resolved-ref: "0381278b34877a83bccb97d4c676e22790d5d02e"
+      ref: "v0.14.1"
+      resolved-ref: "1453bdc4037f8e0dc5cb4637df60722c10a8c716"
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.13.3"
+    version: "0.14.1"
   kernoid_l10n:
     dependency: "direct dev"
     description:
       path: "kit/flutter/kernoid_l10n"
-      ref: "v0.13.3"
-      resolved-ref: "0381278b34877a83bccb97d4c676e22790d5d02e"
+      ref: "v0.14.1"
+      resolved-ref: "1453bdc4037f8e0dc5cb4637df60722c10a8c716"
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.13.3"
+    version: "0.14.1"
   kernoid_sdk:
     dependency: "direct overridden"
     description:
       path: "kit/flutter/kernoid_sdk"
-      ref: "v0.13.3"
-      resolved-ref: "0381278b34877a83bccb97d4c676e22790d5d02e"
+      ref: "v0.14.1"
+      resolved-ref: "1453bdc4037f8e0dc5cb4637df60722c10a8c716"
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.13.3"
+    version: "0.14.1"
   kernoid_shell:
     dependency: "direct main"
     description:
       path: "kit/flutter/kernoid_shell"
-      ref: "v0.13.3"
-      resolved-ref: "0381278b34877a83bccb97d4c676e22790d5d02e"
+      ref: "v0.14.1"
+      resolved-ref: "1453bdc4037f8e0dc5cb4637df60722c10a8c716"
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.13.3"
+    version: "0.14.1"
   kernoid_ui:
     dependency: "direct main"
     description:
       path: "kit/flutter/kernoid_ui"
-      ref: "v0.13.3"
-      resolved-ref: "0381278b34877a83bccb97d4c676e22790d5d02e"
+      ref: "v0.14.1"
+      resolved-ref: "1453bdc4037f8e0dc5cb4637df60722c10a8c716"
       url: "https://github.com/kernoid/kernoid"
     source: git
-    version: "0.13.3"
+    version: "0.14.1"
   leak_tracker:
     dependency: transitive
     description:
