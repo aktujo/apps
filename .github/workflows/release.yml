@@ -2,8 +2,9 @@
 # A release, from a tag `vX.Y.Z` on a commit of main. The checks do not run again: `candidate` waits for main's run of
 # ci.yml on the commit and checks versions and changelog (scripts/release-check.sh). `build` builds the app for macOS,
 # Windows, Linux (x64, arm64) and Android. Then `approve` waits for a maintainer – the environment `release`, the only one
-# with reviewers –, and `announce` makes the release on GitHub from the changelog, with every package and their SHA-256
-# sums; before 1.0 a pre-release. Until then nothing carries the version in public: the packages are artifacts of the run.
+# with reviewers –, and `announce` makes the release on GitHub from the changelog, with every package, their SHA-256 sums
+# and a statement of where they were built; before 1.0 a pre-release. Until then nothing carries the version in public:
+# the packages are artifacts of the run.
 # The packages are not signed by a developer account: macOS ad hoc, Android with the runner's throwaway debug key (an
 # update needs the app removed first). iOS installs only what is signed and is left out. OPEN: signing, and the app stores.
 # Flutter and Rust as in ci.yml. Actions are pinned by commit, with the version as a comment.
@@ -151,13 +152,15 @@ jobs:
     steps:
       - run: echo "$GITHUB_REF_NAME becomes a release on GitHub"
 
-  # The release on GitHub, with every package and their SHA-256 sums. One that is there already is left alone, so the job
-  # can run again.
+  # The release on GitHub, with every package, their SHA-256 sums and a statement of where they were built. One that is
+  # there already is left alone, so the job can run again.
   announce:
     needs: approve
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write # the statement's signature
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
@@ -165,6 +168,16 @@ jobs:
           pattern: app-*
           merge-multiple: true
           path: dist
+      - name: The packages and their sums
+        run: |
+          cd dist
+          packages=(aktujo-app-"${GITHUB_REF_NAME#v}"-*)
+          test "${#packages[@]}" -eq 5 || { echo "::error::5 packages expected:"; ls; exit 1; }
+          sha256sum "${packages[@]}" > SHA256SUMS
+      # Who built them, from which commit, in which workflow: `gh attestation verify <file> --repo aktujo/apps`.
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/aktujo-app-*
       - name: The release with its packages
         env:
           GH_TOKEN: ${{ github.token }}
@@ -174,8 +187,6 @@ jobs:
           scripts/release-notes.sh "$version" > notes.md
           cd dist
           packages=(aktujo-app-"$version"-*)
-          test "${#packages[@]}" -eq 5 || { echo "::error::5 packages expected:"; ls; exit 1; }
-          sha256sum "${packages[@]}" > SHA256SUMS
           before=(); case "$version" in 0.*|*-*) before=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag "${before[@]}" \
             --title "aktujo apps $version" --notes-file ../notes.md "${packages[@]}" SHA256SUMS

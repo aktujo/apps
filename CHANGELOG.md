@@ -31,7 +31,8 @@ only what is signed. An archive of the app before 0.6.0 is not read; its folder 
 - A document that another program added as one not to be read says so; “Read again” has it read after all.
 - The licences of what others made and is in the app, in its settings.
 - Packages of a release for macOS, Windows, Linux (x64, arm64) and Android, not signed by a developer account – for
-  testing.
+  testing. Each comes with a statement of where it was built, from which commit and by which workflow:
+  `gh attestation verify <package> --repo aktujo/apps`.
 
 ### Changed
 

@@ -23,6 +23,22 @@ app of the system. The licences of everything in the app are in its settings.
 
 An archive of an earlier app is not read; its folder is left alone.
 
+## Install
+
+Each [release](https://github.com/aktujo/apps/releases) has the app for macOS (Apple silicon), Windows (x64), Linux (x64,
+arm64) and Android (arm64).
+
+1. Download the package for your platform and `SHA256SUMS`.
+2. Check the download: `sha256sum -c SHA256SUMS --ignore-missing` (on macOS `shasum -a 256 -c SHA256SUMS
+   --ignore-missing`). Where it was built, from which commit and by which workflow, GitHub's `gh` says:
+   `gh attestation verify <package> --repo aktujo/apps`.
+3. Unpack it and start `aktujo`; on Android open the APK.
+
+The packages are not signed by a developer account (**OPEN**), so they are for testing. macOS stops an app downloaded from
+the internet: allow it under *System Settings → Privacy & Security*. Windows SmartScreen asks once: *More info → Run
+anyway*. Android asks whether the app you opened the APK with may install others, and it takes a later package only after
+the app is removed – **with its archive**: export your spaces before, or have them on another device.
+
 ## Files you did not make
 
 A file can be made to take all memory or endless time, and it may come from anyone who shares a space with you. aktujo's
